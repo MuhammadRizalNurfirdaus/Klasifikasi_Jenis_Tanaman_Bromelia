@@ -1,0 +1,12 @@
+path: ./dataset
+train: images/train
+val: images/val
+test: images/test
+
+nc: 5
+names:
+  0: Neoregelia punctatissima
+  1: Neoregelia johannis
+  2: Vriesea carinata
+  3: Neoregelia carolinae
+  4: Tidak Terdefinisi
