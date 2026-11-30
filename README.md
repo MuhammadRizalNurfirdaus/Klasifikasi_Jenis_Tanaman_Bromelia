@@ -21,7 +21,7 @@ Luaran penelitian berupa model terlatih (`best.pt`), laporan evaluasi kuantitati
 ## Fitur Utama
 
 - **YOLOv8 Training from Scratch** — Pelatihan model dari bobot acak tanpa *pretrained weights*
-- **5 Kelas Bromelia** — Deteksi dan klasifikasi 5 jenis tanaman Bromelia
+- **4 Kelas Bromelia + Citra Negatif** — Model mendeteksi 4 jenis target; folder `Tidak Terdefinisi` dipakai sebagai citra negatif, bukan kelas
 - **Analisis Kondisi Lingkungan** — Evaluasi pengaruh pencahayaan, latar belakang, dan tumpang tindih
 - **Pipeline Lengkap** — Seluruh kode dari pembersihan data hingga inferensi dalam satu notebook (`main.ipynb`)
 - **Anti Data Leakage** — Pembagian dataset berdasarkan kelompok sesi/tanaman
@@ -30,11 +30,11 @@ Luaran penelitian berupa model terlatih (`best.pt`), laporan evaluasi kuantitati
 
 | ID | Nama Ilmiah (Model) | Nama Umum | Citra Mentah |
 |----|---------------------|-----------|--------------|
-| 0 | *Neoregelia punctatissima* | Polkadot / Tokek | 822 |
+| 0 | *Neoregelia punctatissima* | Polkadot | 822 |
 | 1 | *Neoregelia johannis* | Hijau | 1.190 |
 | 2 | *Vriesea carinata* | Ekor Naga | 1.619 |
 | 3 | *Neoregelia carolinae* | Tricolor | 1.908 |
-| 4 | Tidak Terdefinisi | — | 526 |
+| – | Tidak Terdefinisi *(citra negatif, bukan kelas)* | — | 526 |
 | | **Total** | | **6.065** |
 
 Target citra asli bersih setelah pembersihan: **300–500 citra per kelas** sebelum augmentasi.
@@ -43,7 +43,8 @@ Target citra asli bersih setelah pembersihan: **300–500 citra per kelas** sebe
 
 ```
 Klasifikasi_Jenis_Tanaman_Bromelia/
-├── raw_dataset/                  # Data mentah per kelas
+├── raw_dataset/                  # Data mentah target dan citra negatif
+├── raw_dataset_cadangan/         # Sisa data di luar batas pemilihan (opsional)
 ├── dataset/                      # Dataset format YOLOv8
 │   ├── images/{train,val,test}/
 │   └── labels/{train,val,test}/
@@ -97,6 +98,8 @@ Seluruh pipeline dijalankan melalui notebook **`main.ipynb`** secara berurutan:
 | 8 | Augmentasi data latih dan penyeimbangan kelas | — |
 | 9 | Pelatihan from scratch dan penyetelan hiperparameter | — |
 | 10 | Evaluasi pada data uji | Kunci `runs/eval/test_evaluated.json` |
+| 10b | Evaluasi false positive pada citra negatif | `negative_eval_*.csv`; test hanya bila dipilih secara eksplisit |
+| 10c | Pemilihan confidence threshold | Validation saja; simpan `threshold_selection.csv` |
 | 11 | Analisis per kondisi lingkungan (IoU) | `11b` memakai `model.val` & `overlap_pct` |
 | 12 | Analisis kesalahan | — |
 | 13 | Inferensi pada citra baru | Tampilan nama latin + umum |
@@ -106,13 +109,16 @@ Seluruh pipeline dijalankan melalui notebook **`main.ipynb`** secara berurutan:
 ### Langkah Manual yang Diperlukan
 
 1. **Anotasi Roboflow** — Setelah bagian 5, unggah citra dari `prepared_640/` ke Roboflow untuk anotasi *bounding box*, lalu ekspor dalam format YOLOv8 ke `annotated_export/` (tanpa augmentasi).
-2. **Metadata** — Isi kolom `view` dan `overlap` pada `metadata.csv` secara manual. Kolom `lighting` terisi otomatis dari jam pemotretan dan dapat dikoreksi.
+2. **Metadata** — Isi `plant_id`, `view`, `background`, `validated`, serta `neg_type` untuk citra negatif pada `metadata.csv`. `lighting` terisi otomatis dari waktu foto dan dapat dikoreksi; `overlap_pct` dan `overlap` dihitung dari label YOLO.
 
 ### Parameter Penting
 
 | Parameter | Pilihan | Default |
 |-----------|---------|---------|
-| `UNDEFINED_AS_CLASS` | `True` (5 kelas) / `False` (4 kelas) | `True` |
+| `UNDEFINED_AS_CLASS` | `False` (4 kelas target; nilai PRD) | `False` |
+| `UNDEFINED_AS_BACKGROUND` | `True` (folder negatif tanpa label) / `False` (abaikan) | `True` |
+| `BACKGROUND_MAX_RATIO` | Rasio maksimum citra negatif terhadap target | `0.10` |
+| `RUN_EVAL_TEST` | Sertakan evaluasi citra negatif pada test setelah model final dipilih | `False` |
 | `SEEDS` | `[42]` atau `[42, 123, 2024]` | `[42, 123, 2024]` |
 | `MODEL_YAML` | `yolov8n.yaml` / `yolov8s.yaml` | `yolov8n.yaml` |
 | `RUN_TUNING` | `True` / `False` | `False` |
@@ -127,8 +133,10 @@ Seluruh pipeline dijalankan melalui notebook **`main.ipynb`** secara berurutan:
 | Patience (early stopping) | 50 |
 | Batch size | 16 |
 | Learning rate | 0.01 |
-| Seed | 42 |
+| Seeds | `[42, 123, 2024]` |
 | Deterministic | True |
+
+Pemilihan seed dan confidence threshold menggunakan validation. Test dikunci setelah evaluasi; builder menolak menimpa `main.ipynb` yang sudah ada kecuali `--force` diminta secara eksplisit.
 
 ## Metrik Evaluasi
 

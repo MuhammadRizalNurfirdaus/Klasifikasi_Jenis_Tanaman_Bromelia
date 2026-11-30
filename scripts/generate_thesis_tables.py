@@ -56,8 +56,11 @@ def main() -> None:
 
     # Gambar & lampiran
     media = [
-        ("Confusion Matrix", REPORTS / "confusion_matrix_best.png"),
-        ("Galeri Error", REPORTS / "error_gallery.png"),
+        ("Confusion Matrix", first_existing("confusion_matrix_best.png", "confusion_matrix.png")),
+        ("Galeri Error", first_existing(
+            "error_gallery.png", "error_gallery_false_positive.png",
+            "error_gallery_false_negative.png", "error_gallery_misclassification.png",
+        )),
         ("Sampel Inferensi", REPORTS / "inference_samples.png"),
     ]
     media_lines = ["| Artefak | Status |", "|---|---|"]

@@ -4,11 +4,20 @@ Pemakaian: python build_notebook.py PRD.md main.ipynb"""
 import json
 import re
 import sys
+from pathlib import Path
 
 FENCE = "`" * 4
 args = sys.argv[1:]
+force = "--force" in args
+args = [arg for arg in args if arg != "--force"]
 src_path = args[0] if len(args) > 0 else "PRD.md"
 out_path = args[1] if len(args) > 1 else "main.ipynb"
+
+if Path(out_path).exists() and not force:
+    raise SystemExit(
+        f"Tujuan sudah ada: {out_path}. Jangan menimpa notebook aktif; "
+        "gunakan --force hanya bila memang ingin membangunnya ulang."
+    )
 
 text = open(src_path, encoding="utf-8").read()
 start = text.index("\n## Lampiran B. Kode Lengkap")
@@ -31,6 +40,7 @@ for cell_type, cell_id, body in pattern.findall(section):
 ids = [c["id"] for c in cells]
 assert cells, "Tidak ada sel ditemukan pada Lampiran B"
 assert len(ids) == len(set(ids)), "ID sel ganda"
+assert len(cells) == 53, f"Jumlah sel tidak sesuai Lampiran B (diharapkan 53, ditemukan {len(cells)})"
 
 notebook = {
     "cells": cells,
@@ -41,6 +51,8 @@ notebook = {
     "nbformat": 4,
     "nbformat_minor": 5,
 }
-with open(out_path, "w", encoding="utf-8") as f:
+tmp_path = Path(out_path).with_suffix(Path(out_path).suffix + ".tmp")
+with open(tmp_path, "w", encoding="utf-8") as f:
     json.dump(notebook, f, ensure_ascii=False, indent=1)
+tmp_path.replace(out_path)
 print(f"{len(cells)} sel ditulis ke {out_path}")

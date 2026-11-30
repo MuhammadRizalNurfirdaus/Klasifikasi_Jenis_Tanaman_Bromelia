@@ -74,11 +74,16 @@ class TestPipeline(unittest.TestCase):
 
     def test_class_definitions_and_common_names(self):
         id2name = self.ns["ID_TO_NAME"]
+        self.assertFalse(self.ns["UNDEFINED_AS_CLASS"])
+        self.assertTrue(self.ns["UNDEFINED_AS_BACKGROUND"])
         self.assertEqual(id2name[0], "Neoregelia punctatissima")
         self.assertEqual(id2name[1], "Neoregelia johannis")
         self.assertEqual(id2name[2], "Vriesea carinata")
         self.assertEqual(id2name[3], "Neoregelia carolinae")
+        # The raw folder remains discoverable but is not a model output class.
         self.assertEqual(id2name[4], "Tidak Terdefinisi")
+        self.assertEqual(sum(1 for i in id2name if i < 4), 4)
+        self.assertEqual(self.ns["COMMON_NAMES"][0], ["Polkadot"])
         self.assertIn("Hijau", self.ns["DISPLAY_NAMES"][1])
 
     def test_overlap_pct_and_category(self):
@@ -130,6 +135,9 @@ class TestPipeline(unittest.TestCase):
             assign({"filename": "vid1_0030.jpg", "class": "Ekor", "datetime": None}),
             "Ekor_vid1_video",
         )
+        first_video = assign({"filename": "Bromelia_Hijau (1)_0001.jpg", "class": "Ekor", "datetime": None})
+        second_video = assign({"filename": "Bromelia_Hijau (2)_0001.jpg", "class": "Ekor", "datetime": None})
+        self.assertNotEqual(first_video, second_video)
 
     def test_split_groups_balanced_no_leakage(self):
         ns = dict(self.ns)
@@ -191,14 +199,18 @@ class TestPipeline(unittest.TestCase):
             (ann / sp / "labels").mkdir(parents=True, exist_ok=True)
             (ds / "labels" / sp.replace("valid", "val")).mkdir(parents=True, exist_ok=True)
 
-        rf_names = ["Tidak Terdefinisi", "Tricolor", "Bromelia Ekor Naga", "Hijau", "Neoregelia punctatissima"]
+        rf_names = ["Tricolor", "Bromelia Ekor Naga", "Hijau", "Neoregelia punctatissima"]
         (ann / "data.yaml").write_text(yaml.safe_dump({"names": rf_names}), encoding="utf-8")
         (ann / "train" / "labels" / "img1.txt").write_text(
-            "0 0.5 0.5 0.2 0.2\n1 0.5 0.5 0.2 0.2\n2 0.5 0.5 0.2 0.2\n3 0.5 0.5 0.2 0.2\n4 0.5 0.5 0.2 0.2\n"
+            "0 0.5 0.5 0.2 0.2\n1 0.5 0.5 0.2 0.2\n2 0.5 0.5 0.2 0.2\n3 0.5 0.5 0.2 0.2\n"
         )
         exec_snippet(load_cell_source("v13-021"), ns)
         remapped = [int(line.split()[0]) for line in (ds / "labels" / "train" / "img1.txt").read_text().splitlines()]
-        self.assertEqual(remapped, [4, 3, 2, 1, 0])
+        self.assertEqual(remapped, [3, 2, 1, 0])
+
+        (ann / "data.yaml").write_text(yaml.safe_dump({"names": rf_names + ["Tidak Terdefinisi"]}), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            exec_snippet(load_cell_source("v13-021"), ns)
 
     @unittest.skipUnless(HAS_FULL_DEPS, "Membutuhkan cv2, pandas, pyyaml (jalankan di Colab/venv)")
     def test_augmentation_only_in_train(self):
@@ -210,11 +222,23 @@ class TestPipeline(unittest.TestCase):
             (ds / "labels" / sp).mkdir(parents=True, exist_ok=True)
             cv2.imwrite(str(ds / "images" / sp / f"s_{sp}.jpg"), np.full((640, 640, 3), 120, dtype=np.uint8))
             (ds / "labels" / sp / f"s_{sp}.txt").write_text("0 0.5 0.5 0.3 0.3\n")
+        cv2.imwrite(str(ds / "images" / "train" / "negative.jpg"), np.full((640, 640, 3), 120, dtype=np.uint8))
+        (ds / "labels" / "train" / "negative.txt").write_text("")
 
         exec_snippet(load_cell_source("bf7a40a2"), ns)
         self.assertTrue(any("_aug_" in p.stem for p in (ds / "images" / "train").glob("*")))
         self.assertFalse(any("_aug_" in p.stem for p in (ds / "images" / "val").glob("*")))
         self.assertFalse(any("_aug_" in p.stem for p in (ds / "images" / "test").glob("*")))
+        self.assertFalse(any("negative_aug_" in p.stem for p in (ds / "images" / "train").glob("*")))
+
+    def test_threshold_iou_matching(self):
+        ns = dict(self.ns)
+        exec_snippet(load_cell_source("v15-thrcode"), ns, stop_before="if 'BEST_SEED_BY_VAL'")
+        box = (0.1, 0.1, 0.9, 0.9)
+        tp, fp, fn = ns["count_at_threshold"](
+            [(0, 0.9, box), (1, 0.8, box)], [(0, box)], 0.5
+        )
+        self.assertEqual((tp, fp, fn), (1, 1, 0))
 
 
 if __name__ == "__main__":

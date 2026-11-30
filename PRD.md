@@ -8,14 +8,14 @@
 | **Rumpun Keilmuan** | Computer Vision |
 | **Studi Kasus** | Rumah Bunga Adenium Landscape |
 | **Calon Pembimbing** | 1) Tito Sugiharto, S.Kom., M.Eng. 2) Agus Wahyuddin, M.Kom. |
-| **Versi Dokumen** | 2.2 FINAL (29 November 2026): satu berkas `PRD.md` yang memuat seluruh pembahasan, spesifikasi, alur program, langkah pembuatan, **dan kode lengkap `main.ipynb` (Lampiran B)** |
+| **Versi Dokumen** | 2.5 (30 November 2026): Lampiran B disinkronkan dengan notebook aktif; builder melindungi notebook yang sudah ada; D1 dan D4 sudah diputuskan |
 | **Status** | Draft untuk dikonsultasikan ke pembimbing |
 
 ---
 
 ## Daftar Isi
 
-> **Cara mendapatkan `main.ipynb`:** notebook tidak dikirim sebagai berkas terpisah. Seluruh kodenya ada di **Lampiran B** dokumen ini; jalankan skrip **Lampiran C** (`python build_notebook.py PRD.md main.ipynb`) atau minta agent Antigravity memakai Prompt Fase 0 (bagian 20.3).
+> **Sinkronisasi `main.ipynb`:** sumber sel notebook ada di **Lampiran B**. Proyek workspace sudah memiliki notebook aktif, sehingga jangan bangun ulang di atasnya. Untuk membuat notebook baru, gunakan tujuan sementara; builder menolak menimpa file yang sudah ada kecuali opsi `--force` diberikan secara eksplisit.
 
 | Bagian | Isi |
 |---|---|
@@ -44,10 +44,13 @@
 | 1.2 | 28 November 2026 | Judul final disetujui: Deteksi dan Klasifikasi Jenis Tanaman Bromelia Menggunakan Algoritma You Only Look Once (YOLOv8); Pembaruan dataset terbaru (6.065 citra mentah, folder *Polkadot* dan *Hijau*, folder *Fireball* dan *punctatissima* tidak ada lagi); tabel kelas, 5.1, `data.yaml`, risiko, dan bagian 14 disesuaikan; keputusan baru D4 (nama dan pemetaan kelas). |
 | 1.3 | 28 November 2026 | Sinkronisasi dengan `main.ipynb` v1.3: sel tambahan (1.3b, 3.5, 4.1, 7.1, 7.3, 7.4, 9.3, 11b, 14), seed dipilih dari validation set, evaluasi per kondisi dengan IoU, pemetaan ulang class ID Roboflow, grup video anti-leakage; struktur dan keputusan lama notebook tidak diubah. |
 | 2.1 | 28 November 2026 | Keputusan D4 selesai: nama kelas memakai nama latin (*Neoregelia punctatissima* = Polkadot, *Neoregelia johannis* = Hijau, *Vriesea carinata* = Ekor Naga, *Neoregelia carolinae* = Tricolor) dengan nama pedagang/botani sebagai keterangan; `COMMON_NAMES`, `DISPLAY_NAMES`, `labels_display.txt`, `species_info.json` ditambahkan; Fireball tidak lagi menjadi kelas (ID 1 = *N. johannis*). |
+| 2.3 | 29 November 2026 | D1 selesai: "Tidak Terdefinisi" **bukan kelas**, melainkan citra negatif (tanaman/objek selain 4 jenis target); `nc=4`; sel baru 7.0b (tambah citra negatif) dan 10b (evaluasi false positive); `UNDEFINED_AS_CLASS=False`. Notebook kini 51 sel. |
+| 2.4 | 29 November 2026 | Citra negatif disempurnakan: komposisi (hard negative, adegan persemaian, variasi), kolom `neg_type`, evaluasi false positive per jenis negatif, pemilihan ambang confidence dari validation (sel 10c), hard negative mining, istilah. Notebook kini 53 sel. Bagian lain tidak diubah. |
+| 2.5 | 30 November 2026 | Sinkronisasi Lampiran B dengan notebook workspace; mempertahankan output notebook dan proteksi evaluasi test; perbaikan grouping video, layout ekspor, artefak laporan, dan penggunaan ambang validation; builder menolak overwrite tanpa `--force`; README/data.yaml diselaraskan ke 4 kelas + citra negatif. |
 
 ### 0.2 Sinkronisasi dengan `main.ipynb` v1.3
 
-`main.ipynb` dibangun dari **Lampiran B** dokumen ini (48 sel). Isinya adalah notebook riset awal peneliti ditambah perbaikan v1.3 dan v1.4. Tabel berikut hanya riwayat perubahan terhadap notebook awal. Yang dipertahankan dari notebook awal: pelatihan *from scratch*, 5 kelas (`nc=5`), augmentasi offline setelah pembagian, alur Roboflow (`prepared_640` ke `annotated_export`), `data.yaml` relatif, parameter lama, dan blok Colab.
+`main.ipynb` aktif dan **Lampiran B** disinkronkan menjadi 53 sel. Notebook aktif tetap menjadi dasar untuk perubahan berikutnya agar output dan perbaikan proyek yang sudah ada tidak hilang. Yang dipertahankan: pelatihan *from scratch*, 4 kelas target (`nc=4`) dengan 'Tidak Terdefinisi' sebagai citra negatif (keputusan D1), augmentasi offline setelah pembagian, alur Roboflow (`prepared_640` ke `annotated_export`), `data.yaml` relatif, parameter lama, blok Colab, dan perlindungan evaluasi test.
 
 | Sel | Perubahan | Mengembalikan perilaku lama |
 |-----|-----------|-----------------------------|
@@ -64,6 +67,7 @@
 | 9.3 (baru) | Seed/model dipilih dari *validation set*; sel 10 sampai 13 memakai `BEST_SEED_BY_VAL` | n/a |
 | 11, 11b (baru) | Pencocokan nama berkas Roboflow diperbaiki; evaluasi per kondisi dengan evaluator Ultralytics (IoU) | n/a |
 | 14 (baru) | Ekspor TFLite untuk Android **[D3]** | `RUN_EXPORT_TFLITE=False` |
+| 7.0b, 10b, 10c (baru) | Citra negatif ditambahkan tanpa label; false positive per jenis negatif; ambang confidence dari validation | `UNDEFINED_AS_BACKGROUND=False` (7.0b dan 10b) |
 
 ### 0.3 Catatan Revisi v1.1 (Lembar Catatan KTA)
 
@@ -79,7 +83,7 @@ Revisi ini menyesuaikan PRD v1.0 dengan Lembar Catatan Komisi Tugas Akhir (KTA 1
 | Saran tambahan | Komposisi latar belakang, jumlah tanaman per kelas, perkiraan citra terbuang saat pembersihan | 7.1, 7.2, FR-02 |
 | Saran tambahan | Prototipe aplikasi Android sebagai luaran (**bersyarat**, menunggu persetujuan pembimbing) | D3, 8.5, 9.5, FR-19 s.d. FR-21 |
 
-**Keputusan terbuka:** D1 (kelas "Tidak Terdefinisi"), D2 (pelatihan dari awal atau *transfer learning*), D3 (prototipe Android). **D4 (penamaan kelas) sudah diputuskan**, lihat bagian 5. Butir bertanda **[D3]** hanya berlaku bila D3 disetujui; bila ditolak, hapus butir tersebut dan dokumen tetap utuh.
+**Keputusan terbuka:** D2 (pelatihan dari awal atau *transfer learning*) dan D3 (prototipe Android). **D1 ("Tidak Terdefinisi" = citra negatif, bukan kelas) dan D4 (penamaan kelas) sudah diputuskan**, lihat bagian 5 dan 7.7. Butir bertanda **[D3]** hanya berlaku bila D3 disetujui; bila ditolak, hapus butir tersebut dan dokumen tetap utuh.
 
 ---
 
@@ -153,11 +157,11 @@ Data mentah berada pada `raw_dataset/`, satu folder per kelas (jumlah mentah per
 
 | ID | Nama kelas model (nama latin) | Nama umum (keterangan) | Folder `raw_dataset/` | Citra Mentah |
 |----|-------------------------------|------------------------|-----------------------|--------------|
-| 0 | *Neoregelia punctatissima* | Polkadot (nama pedagang Indonesia); "Tokek" pada proposal awal | `Bromelia Polkadot` | 822 |
+| 0 | *Neoregelia punctatissima* | Polkadot (nama pedagang Indonesia) | `Bromelia Polkadot` | 822 |
 | 1 | *Neoregelia johannis* | Hijau (nama pedagang Indonesia) | `Bromelia Hijau` | 1.190 |
 | 2 | *Vriesea carinata* | Ekor Naga (nama botani Indonesia) | `Bromelia Vriesea carinata` | 1.619 |
 | 3 | *Neoregelia carolinae* | Tricolor (nama botani Indonesia) | `Bromelia Neoregelia carolinae` | 1.908 |
-| 4 | Tidak Terdefinisi | (lihat D1) | `Tidak Terdefinisi` | 526 |
+| – | Tidak Terdefinisi (**bukan kelas**) | Citra negatif: tanaman/objek selain 4 jenis target | `Tidak Terdefinisi` | 526 |
 | | **Total** | | | **6.065** |
 
 > **Keputusan D4 (selesai): penamaan kelas.**
@@ -166,13 +170,10 @@ Data mentah berada pada `raw_dataset/`, satu folder per kelas (jumlah mentah per
 > - Folder lama *Fireball* tidak lagi menjadi kelas; ID 1 sekarang *Neoregelia johannis*. Label atau anotasi lama untuk Fireball tidak berlaku. Konfirmasikan bila Fireball ingin dipertahankan sebagai kelas tambahan.
 > - Nama umum sering berbeda antar pedagang dan ahli, sehingga validasi jenis tetap dilakukan oleh pengelola/ahli (7.6).
 
-> **Keputusan terbuka (D1):** perlakuan kelas "Tidak Terdefinisi".
-> - **Opsi A (default dokumen ini):** dijadikan kelas ke-5 (`nc: 5`).
-> - **Opsi B:** dijadikan citra *background* tanpa label (YOLOv8 menerima citra tanpa anotasi untuk menekan *false positive*), sehingga `nc: 4` dan lebih selaras dengan proposal.
->
-> Pilih satu bersama pembimbing sebelum anotasi dimulai.
->
-> **Pertimbangan tambahan (KTA 2):** kelas heterogen tidak dapat divalidasi sebagai satu "jenis" oleh ahli, dan jumlahnya (526 mentah) berpotensi di bawah batas 300 setelah pembersihan. Opsi B lebih mudah dipertanggungjawabkan dan sesuai dengan empat jenis pada proposal.
+> **Keputusan D1 (selesai): arti "Tidak Terdefinisi".**
+> - "Tidak Terdefinisi" **bukan kelas**. Isinya contoh citra tanaman/objek **selain 4 jenis target**; apa pun di luar empat jenis itu dianggap tidak terdefinisi.
+> - Model memiliki **4 kelas** (`nc=4`). Citra Tidak Terdefinisi dipakai sebagai **citra negatif** (*background*): tanpa anotasi, tanpa file label berisi kotak, agar model belajar **tidak** mendeteksi apa pun pada tanaman lain.
+> - Dibatasi maksimal ±10% dari total citra target, dibagi per sesi ke train/val/test, tidak diaugmentasi, tidak diunggah ke Roboflow. Rincian di 7.7.
 
 > **Keputusan terbuka (D2):** pelatihan dari awal atau *transfer learning*.
 > - Proposal yang sudah ACC masih menyebut *transfer learning* (bobot pralatih Ultralytics), sedangkan PRD v1.0 memilih pelatihan dari awal.
@@ -183,7 +184,7 @@ Data mentah berada pada `raw_dataset/`, satu folder per kelas (jumlah mentah per
 > - Batasan Luaran proposal saat ini menyatakan pengembangan aplikasi tidak termasuk cakupan, jadi D3 membutuhkan persetujuan pembimbing dan revisi proposal.
 > - Bila ditolak, hapus semua butir bertanda **[D3]**.
 
-> **Catatan konsistensi proposal:** proposal bertanda tangan 2 November 2026 menyebut *Aechmea fasciata* (Bromelia Ekor Naga), *Neoregelia carolinae* 'Tricolor', *Neoregelia punctatissima* (Bromelia Tokek), dan *Neoregelia* 'Fireball' (Bromelia Merah). Kelas aktual: *Neoregelia punctatissima* (Polkadot), *Neoregelia johannis* (Hijau), *Vriesea carinata* (Ekor Naga), *Neoregelia carolinae* (Tricolor). Lihat bagian 14.
+> **Catatan konsistensi proposal:** proposal bertanda tangan 2 November 2026 menyebut *Aechmea fasciata* (Bromelia Ekor Naga), *Neoregelia carolinae* 'Tricolor', *Neoregelia punctatissima*, dan *Neoregelia* 'Fireball' (Bromelia Merah). Kelas aktual: *Neoregelia punctatissima* (Polkadot), *Neoregelia johannis* (Hijau), *Vriesea carinata* (Ekor Naga), *Neoregelia carolinae* (Tricolor). Lihat bagian 14.
 
 ### 5.1 Target Jumlah Data per Kelas (KTA 1 dan 2)
 
@@ -195,18 +196,18 @@ Jumlah citra asli ditetapkan **minimal 300, target ±400, maksimal 500 per kelas
 | *Neoregelia johannis* (Hijau) | 1.190 | ±715-1.010 | Pilih ≤ 500 |
 | *Vriesea carinata* (Ekor Naga) | 1.619 | ±970-1.375 | Pilih ≤ 500 |
 | *Neoregelia carolinae* (Tricolor) | 1.908 | ±1.145-1.620 | Pilih ≤ 500 |
-| Tidak Terdefinisi (D1 Opsi A) | 526 | ±315-445 | Dekat batas 300; lihat D1 |
+| Tidak Terdefinisi (citra negatif, bukan kelas) | 526 | ±315-445 | Dipilih maksimal ±10% dari total citra target (±200) |
 
-Seluruh kelas jenis sudah melampaui batas 300-500, sehingga masalahnya adalah kelebihan dan ketimpangan data: rasio kelas terbesar terhadap terkecil ±2,3 kali (1.908 banding 822). Pembatasan ke maksimal 500 per kelas mengatasi ketimpangan dan menurunkan beban anotasi dari ±6.000 menjadi sekitar 2.000 citra (Opsi B) atau 2.300-2.450 citra (Opsi A). Pemilihan subset mengutamakan keragaman (`plant_id`, sesi, latar, pencahayaan, tumpang tindih), bukan acak murni, dan frame video dibatasi maksimal ±40% per kelas. Sisa citra dipindah ke `raw_dataset_cadangan/` dan tidak dipakai tanpa persetujuan pembimbing.
+Seluruh kelas jenis sudah melampaui batas 300-500, sehingga masalahnya adalah kelebihan dan ketimpangan data: rasio kelas terbesar terhadap terkecil ±2,3 kali (1.908 banding 822). Pembatasan ke maksimal 500 per kelas mengatasi ketimpangan dan menurunkan beban anotasi dari ±6.000 menjadi sekitar 2.000 citra yang dianotasi (4 kelas target) ditambah ±200 citra negatif tanpa anotasi. Pemilihan subset mengutamakan keragaman (`plant_id`, sesi, latar, pencahayaan, tumpang tindih), bukan acak murni, dan frame video dibatasi maksimal ±40% per kelas. Sisa citra dipindah ke `raw_dataset_cadangan/` dan tidak dipakai tanpa persetujuan pembimbing.
 
 ### 5.2 Penamaan Kelas dan Tampilan Nama Ganda
 
-Model mengenali jenis lewat **class ID** (0 sampai 4). Tiap ID dipetakan tetap ke nama latin dan nama umum, sehingga hasil deteksi bisa ditampilkan dengan kedua nama dan pengguna yang mengenal "Hijau", "Polkadot", "Ekor Naga", atau "Tricolor" tetap mendapat jawaban yang sama dengan nama latinnya.
+Model mengenali jenis target lewat **class ID 0 sampai 3**. Citra negatif "Tidak Terdefinisi" tidak mempunyai class ID model. Tiap kelas target dipetakan tetap ke nama latin dan nama umum, sehingga hasil deteksi bisa ditampilkan dengan kedua nama dan pengguna yang mengenal "Hijau", "Polkadot", "Ekor Naga", atau "Tricolor" tetap mendapat jawaban yang sama dengan nama latinnya.
 
 | Konteks | Nama yang dipakai |
 |---|---|
 | Nama kelas model, `data.yaml`, label YOLO, `metadata.csv`, kode | **Nama latin** (contoh `Neoregelia johannis`) |
-| Pencocokan folder `raw_dataset/` | Keyword nama latin **dan** nama umum: `punctatissima`, `polkadot`, `tokek`, `johannis`, `hijau`, `carinata`, `ekor naga`, `carolinae`, `tricolor` |
+| Pencocokan folder `raw_dataset/` | Keyword nama latin **dan** nama umum: `punctatissima`, `polkadot`, `johannis`, `hijau`, `carinata`, `ekor naga`, `carolinae`, `tricolor` |
 | Roboflow | Disarankan nama latin. Sel 7.1 juga mengenali nama umum dan awalan "Bromelia", lalu memetakan ulang class ID otomatis; nama kelas lama *Fireball* ditolak |
 | Hasil inferensi di notebook | `Nama latin (nama umum)`, mis. *Neoregelia johannis (Hijau)*; dimatikan dengan `SHOW_COMMON_NAME=False` |
 | Ekspor Android | `labels.txt` (nama latin, urutan = class ID), `labels_display.txt` (nama latin + nama umum), `species_info.json` |
@@ -216,11 +217,10 @@ Isi `species_info.json` (nama saja; fakta botani lain diisi peneliti):
 
 ```json
 [
-  {"id": 0, "latin": "Neoregelia punctatissima", "common_names": ["Polkadot", "Tokek"]},
+  {"id": 0, "latin": "Neoregelia punctatissima", "common_names": ["Polkadot"]},
   {"id": 1, "latin": "Neoregelia johannis",      "common_names": ["Hijau"]},
   {"id": 2, "latin": "Vriesea carinata",          "common_names": ["Ekor Naga"]},
-  {"id": 3, "latin": "Neoregelia carolinae",      "common_names": ["Tricolor"]},
-  {"id": 4, "latin": "Tidak Terdefinisi",         "common_names": []}
+  {"id": 3, "latin": "Neoregelia carolinae",      "common_names": ["Tricolor"]}
 ]
 ```
 
@@ -252,6 +252,9 @@ Isi `species_info.json` (nama saja; fakta botani lain diisi peneliti):
 | FR-20 **[D3]** | Prototipe Android: deteksi lewat kamera (*real-time*) dan galeri, tampilan *bounding box*, nama jenis, dan *confidence*. | Should |
 | FR-21 **[D3]** | Pengujian aplikasi: *black-box testing*, FPS, dan waktu inferensi pada perangkat nyata; SUS opsional. | Should |
 | FR-22 | Tampilan nama ganda: nama kelas model = nama latin; nama pedagang/botani Indonesia sebagai keterangan pada hasil inferensi (`COMMON_NAMES`), `labels_display.txt`, `species_info.json`, dan aplikasi Android. | Must |
+| FR-23 | Citra negatif ("Tidak Terdefinisi"): bukan kelas; disalin tanpa label ke `dataset/` (sel 7.0b), dibatasi `BACKGROUND_MAX_RATIO`, dibagi per sesi, tidak diaugmentasi; false positive dievaluasi pada val/test (sel 10b). | Must |
+| FR-24 | Pemilihan ambang confidence dari *validation set* (sel 10c): F1 tertinggi dengan false positive pada citra negatif ≤ `NEG_FP_RATE_MAX`; hasil disimpan di `reports/threshold_selection.csv`. | Must |
+| FR-25 | Metadata citra negatif memuat `neg_type` (`hard_negative` / `adegan_persemaian` / `variasi`); false positive dilaporkan per jenis negatif (sel 10b), dan daftar citra negatif yang salah terdeteksi tersedia untuk hard negative mining. | Should |
 
 ---
 
@@ -300,6 +303,8 @@ Setiap citra dicatat dalam `metadata.csv`:
 | `background` | `persemaian` / `sederhana` |
 | `source` | `foto` / `video` |
 | `validated` | Status validasi jenis oleh pengelola/ahli (ya/tidak, tanggal) |
+| `role` | `target` / `negatif` (negatif = citra "Tidak Terdefinisi") |
+| `neg_type` | Untuk citra negatif: `hard_negative` / `adegan_persemaian` / `variasi` (isi manual) |
 
 ### 7.3 Pembagian Dataset
 - Rasio **70% train / 20% validation / 10% test**, per kelas, dihitung pada **citra asli hasil pembersihan**.
@@ -337,6 +342,27 @@ Catatan: kotak persegi cenderung melebihkan tutupan sebenarnya, jadi skala ini a
 - Bukti: berita acara atau surat validasi (nama, jabatan, tanggal, tanda tangan, daftar kelas) disimpan di `docs/validasi_ahli/` dan dilampirkan pada revisi proposal/skripsi.
 - Citra dengan jenis meragukan dikeluarkan saat pembersihan (FR-02). Kolom `validated` pada `metadata.csv` diisi.
 
+### 7.7 Citra Negatif "Tidak Terdefinisi" (Keputusan D1)
+
+**Mengapa perlu.** YOLOv8 hanya dapat mengeluarkan kelas yang dilatih; ia tidak punya konsep "tidak dikenal" bawaan (*closed-set*). Tanpa contoh negatif, tanaman lain yang mirip sering dipaksa masuk ke salah satu dari 4 jenis. Ada tiga cara menekannya, dan ketiganya dipakai: (1) **citra negatif** (foto tanpa kotak label), (2) **ambang confidence** yang dipilih dari validation (sel 10c), (3) **hard negative mining** setelah model jadi. Cara ini mengurangi kesalahan, tidak menghilangkannya; tulis sebagai keterbatasan bahwa model bersifat *closed-set* dan laporkan tingkat false positive-nya.
+
+| Aspek | Ketentuan |
+|---|---|
+| Definisi | Citra tanaman atau objek **selain 4 jenis target**. Bukan kelas; tidak ada class ID. |
+| Tujuan | Mengajari model **tidak mendeteksi** apa pun pada tanaman di luar 4 jenis, sehingga false positive di persemaian berkurang. |
+| Komposisi (kolom `neg_type`) | `hard_negative` ±40%: bromelia selain 4 jenis, tanaman berdaun roset atau ramping lain yang mirip target. `adegan_persemaian` ±40%: rak, tanah, pot kosong, selang, tanaman hias lain (termasuk Adenium). `variasi` ±20%: pagi dan siang, terang dan teduh, dekat dan jauh. |
+| Pengambilan | Di **lokasi, latar, dan pencahayaan yang sama** dengan foto target. **Tidak boleh ada tanaman target di dalam frame**, bahkan sebagian; bila ada dan tidak dilabeli, model belajar mengabaikan jenis itu. Pada foto positif (mis. campuran beberapa jenis), tanaman non-target di latar boleh tidak dilabeli, tetapi **setiap tanaman target yang terlihat wajib diberi kotak**. |
+| Sumber | Foto sendiri di persemaian. Foto internet atau dataset umum (COCO dan sejenisnya) tidak banyak membantu karena tidak mirip kondisi lokasi. |
+| Jumlah | Mulai dari **±10% dari total citra target** (`BACKGROUND_MAX_RATIO=0.10`), sekitar 200 citra untuk ±2.000 citra target; Ultralytics menyarankan citra latar sekitar 0-10%. Folder mentah 526 citra: pakai ±200 dahulu, sisanya cadangan untuk hard negative mining. Bila false positive pada validation masih tinggi, tambah foto yang mirip kasus yang salah, boleh sampai ±15%, sambil memantau recall tanaman target (terlalu banyak negatif membuat model enggan mendeteksi). |
+| Anotasi | **Tidak ada.** Tidak diunggah ke Roboflow; sel 7.0b menyalinnya dari `prepared_640` ke `dataset/` dengan file label kosong. |
+| Pembagian | Per sesi seperti kelas lain, sehingga validation dan test juga memuat citra negatif untuk mengukur false positive. |
+| Augmentasi | Tidak diaugmentasi (`SKIP_AUG_FOR_NEGATIVES=True`) agar rasionya tetap. |
+| Validasi | Pengelola/ahli memastikan folder ini tidak memuat tanaman dari 4 jenis target (7.6). |
+| Evaluasi | Sel 10b: persentase citra negatif yang terdeteksi keliru pada ambang 0,25 dan 0,5, **per jenis negatif** dan keseluruhan, serta kelas yang salah diprediksi. Dilaporkan terpisah dari mAP. |
+| Ambang confidence | Sel 10c memilih ambang dari **validation set** (bukan test): F1 tertinggi dengan false positive negatif ≤ `NEG_FP_RATE_MAX` (usulan 0,05; sepakati dengan pembimbing). Bila F1 sama, dipilih ambang lebih tinggi. Hasil: `reports/threshold_selection.csv` dan `BEST_CONF_THRESHOLD`. Deteksi di bawah ambang dianggap "Tidak terdefinisi". |
+| Hard negative mining (opsional) | Setelah model jadi, `reports/negative_eval_<split>.csv` memuat citra negatif yang salah terdeteksi. Tambahkan foto sejenis sebagai citra negatif baru (dari cadangan atau pemotretan baru), lalu latih ulang dan evaluasi lagi. |
+| Istilah | Skripsi: **citra negatif** (*background / non-target images*). Aplikasi: **"Tidak terdefinisi (bukan salah satu dari 4 jenis target)"**. Folder: `Tidak Terdefinisi`. Istilah teknis lain: *non-target*, *unknown*, *out-of-distribution*. Jangan menyebutnya "kelas". |
+
 ---
 
 ## 8. Spesifikasi Model dan Pelatihan
@@ -363,7 +389,7 @@ Catatan: kotak persegi cenderung melebihkan tutupan sebenarnya, jadi skala ini a
 
 Variasi yang disetel: *learning rate*, *batch size*, *epoch*, dan ukuran model, dengan seleksi berdasarkan set validasi.
 
-### 8.3 Contoh `data.yaml` (Opsi A, 5 kelas)
+### 8.3 Contoh `data.yaml` (4 kelas target; Tidak Terdefinisi = citra negatif)
 
 ```yaml
 path: ./dataset
@@ -371,13 +397,12 @@ train: images/train
 val: images/val
 test: images/test
 
-nc: 5
+nc: 4
 names:
   0: Neoregelia punctatissima   # Polkadot
   1: Neoregelia johannis        # Hijau
   2: Vriesea carinata           # Ekor Naga
   3: Neoregelia carolinae       # Tricolor
-  4: Tidak Terdefinisi
 ```
 
 ### 8.4 Contoh Skrip Pelatihan
@@ -518,7 +543,7 @@ Satu notebook memuat seluruh kode eksperimen. Jalankan dari akar repositori (fol
 
 **Langkah manual di luar notebook:** (1) anotasi *bounding box* di Roboflow dan ekspor ke `annotated_export/` tanpa augmentasi; (2) mengisi kolom `view` dan `background` pada `metadata.csv` (`overlap` dihitung otomatis dari label; `lighting` terisi otomatis dari jam pemotretan dan dapat dikoreksi); (3) validasi jenis oleh pengelola/ahli (7.6). Bagian bertanda *(baru v1.1)* perlu ditambahkan ke notebook.
 
-**Parameter yang perlu diputuskan sebelum menjalankan:** `UNDEFINED_AS_CLASS` (keputusan D1), `SEEDS` (satu seed atau `[42, 123, 2024]`), `MODEL_YAML` (`yolov8n.yaml` atau `yolov8s.yaml`), `RUN_TUNING`, `MAX_PER_CLASS` dan `MIN_PER_CLASS` (baru), serta `OVERLAP_BINS` (baru).
+**Parameter yang perlu diputuskan sebelum menjalankan:** `UNDEFINED_AS_CLASS` (D1 selesai: `False`), `UNDEFINED_AS_BACKGROUND`, `BACKGROUND_MAX_RATIO`, `SEEDS` (satu seed atau `[42, 123, 2024]`), `MODEL_YAML` (`yolov8n.yaml` atau `yolov8s.yaml`), `RUN_TUNING`, `MAX_PER_CLASS` dan `MIN_PER_CLASS` (baru), serta `OVERLAP_BINS` (baru).
 
 ### 10.2 Arsitektur Kode dan Batas Sistem
 
@@ -575,7 +600,16 @@ Nilai default yang dibaca dari konfigurasi notebook saat ini:
 
 | Parameter | Default kode | Makna |
 |-----------|--------------|-------|
-| `UNDEFINED_AS_CLASS` | `True` | Kelas "Tidak Terdefinisi" dimasukkan sehingga konfigurasi memiliki 5 kelas |
+| `UNDEFINED_AS_CLASS` | `False` | D1 selesai: "Tidak Terdefinisi" bukan kelas (`nc=4`); dipakai sebagai citra negatif |
+| `UNDEFINED_AS_BACKGROUND` | `True` | Folder Tidak Terdefinisi dipakai sebagai citra negatif tanpa label |
+| `BACKGROUND_MAX_RATIO` | `0.10` | Maksimal rasio citra negatif terhadap total citra target |
+| `SKIP_AUG_FOR_NEGATIVES` | `True` | Citra negatif tidak diaugmentasi |
+| `NEG_CONF_THRESHOLDS` | `[0.25, 0.5]` | Ambang confidence untuk menghitung false positive pada citra negatif |
+| `THRESHOLD_GRID` | `(0.10, 0.90, 0.05)` | Rentang pencarian ambang confidence (sel 10c) |
+| `NEG_FP_RATE_MAX` | `0.05` | Batas false positive pada citra negatif untuk memilih ambang (usulan; sepakati dengan pembimbing) |
+| `BEST_CONF_THRESHOLD` | `None` | Diisi otomatis oleh sel 10c |
+| `RUN_EVAL_TEST` | `False` | Sertakan evaluasi false positive pada split test dalam sel 10b (aktifkan setelah model final dipilih) |
+| `FORCE_REVAL_TEST` | `False` | Mengabaikan lock test bila evaluasi ulang memang diminta secara eksplisit |
 | `MODEL_YAML` | `yolov8n.yaml` | Arsitektur nano; model dibuat dari YAML, bukan file bobot pralatih |
 | `IMG_SIZE` | `640` | Resolusi masukan model dan hasil preprocessing |
 | `EPOCHS` / `PATIENCE` | `300` / `50` | Batas epoch dan early stopping Ultralytics |
@@ -594,7 +628,7 @@ Nilai default yang dibaca dari konfigurasi notebook saat ini:
 | `CLASS_ALIASES` *(sel 1.3)* | `{}` | Alias manual folder ke class ID bila ada folder yang tidak cocok dengan keyword; `COMMON_NAMES`/`SHOW_COMMON_NAME` mengatur nama umum |
 | `RUN_EXPORT_TFLITE` *(sel 1.3b)* | `False` | Ekspor TFLite [D3] |
 
-Konfigurasi kelas pada `data.yaml` yang saat ini tersimpan di repositori memakai `nc: 5` dan cocok dengan default `UNDEFINED_AS_CLASS=True`. Jika pilihan kelas diubah, notebook perlu dijalankan ulang dan ekspor anotasi, label class ID, serta `data.yaml` harus konsisten.
+Konfigurasi kelas pada `data.yaml` memakai `nc: 4` (D1: "Tidak Terdefinisi" = citra negatif, bukan kelas). Jika ada `data.yaml` lama dengan `nc: 5`, jalankan ulang bagian 7 dan sel 7.0b; ekspor anotasi, label class ID, dan `data.yaml` harus konsisten.
 
 ### 10.5 Pustaka, Runtime, dan Integrasi Eksternal
 
@@ -674,7 +708,9 @@ Catatan berikut mendeskripsikan kode yang ada agar hasil eksperimen tidak disala
 | *Data leakage* dari foto berurutan nyaris identik | Metrik terlalu optimistis | Pembagian per sesi/tanaman, *difference hash*, pembagian sebelum augmentasi |
 | Kemiripan morfologi antar *Neoregelia* | Banyak salah kelas | Analisis confusion matrix, tambah variasi sudut dan data kelas bermasalah |
 | Beban anotasi manual besar (±6.000 citra mentah) | Jadwal molor | Batasi 300-500/kelas (sisa ±2.000-2.450 citra), pedoman anotasi jelas, pelabelan semi-otomatis bila diizinkan, dan tetap diverifikasi manual |
-| Kelas "Tidak Terdefinisi" heterogen | Model sulit mempelajari kelas ini | Putuskan D1 lebih awal; pertimbangkan Opsi B (*background*) |
+| Citra negatif terlalu banyak atau terlalu sedikit | Terlalu banyak: model enggan mendeteksi (recall turun); terlalu sedikit: false positive pada tanaman lain | Rasio ≤ 10% (`BACKGROUND_MAX_RATIO`); evaluasi false positive di sel 10b; sesuaikan rasio berdasarkan validation |
+| Citra negatif ternyata memuat tanaman target (salah folder) | Model belajar "tidak mendeteksi" tanaman target | Validasi ahli atas folder negatif (7.6, 7.7); periksa acak sebelum dipakai |
+| Model bersifat *closed-set*: objek di luar 4 jenis tetap bisa terdeteksi keliru | False positive pada tanaman mirip | Citra negatif (hard negative), ambang dari validation (10c), hard negative mining, dan tulis sebagai keterbatasan |
 | Label atau anotasi lama untuk kelas *Fireball* (ID 1) tidak sesuai dengan kelas baru *Neoregelia johannis* | Label tertukar jika dipakai ulang | Anotasi ulang kelas ini; jangan impor label lama; sel 7.1 menolak nama kelas Fireball |
 | Nama umum berbeda antar pedagang/ahli | Pengguna bingung memilih nama | Model memakai nama latin; nama umum hanya keterangan tampilan dan dapat diubah di `COMMON_NAMES` |
 | Keterbatasan GPU | Pelatihan lama | Colab/Kaggle, `imgsz`/`batch` disesuaikan, model `n` |
@@ -694,7 +730,7 @@ Proposal pengajuan judul (ditandatangani 2 November 2026) perlu direvisi agar se
 
 | Bagian Proposal | Isi Saat Ini | Revisi yang Diperlukan |
 |-----------------|--------------|------------------------|
-| D. Batasan Objek | 4 jenis: *Aechmea fasciata* (Ekor Naga), *N. carolinae* 'Tricolor', *N. punctatissima* (Tokek), *N.* 'Fireball' (Merah) | 4 jenis: *Neoregelia punctatissima* (Polkadot), *Neoregelia johannis* (Hijau), *Vriesea carinata* (Ekor Naga), *Neoregelia carolinae* (Tricolor). Tulis nama latin sebagai nama utama dan nama pedagang/botani sebagai keterangan; ganti *Aechmea fasciata* dan *Fireball*; tentukan perlakuan "Tidak Terdefinisi" (D1) |
+| D. Batasan Objek | 4 jenis: *Aechmea fasciata* (Ekor Naga), *N. carolinae* 'Tricolor', *N. punctatissima*, *N.* 'Fireball' (Merah) | 4 jenis: *Neoregelia punctatissima* (Polkadot), *Neoregelia johannis* (Hijau), *Vriesea carinata* (Ekor Naga), *Neoregelia carolinae* (Tricolor). Tulis nama latin sebagai nama utama dan nama pedagang/botani sebagai keterangan; ganti *Aechmea fasciata* dan *Fireball*; tambahkan bahwa citra "Tidak Terdefinisi" (tanaman/objek selain 4 jenis) dipakai sebagai contoh negatif, bukan kelas |
 | D. Batasan Objek (tabel nama) | Tidak ada tabel nama | Tambahkan tabel nama latin dan nama umum (bagian 5) pada proposal dan skripsi |
 | E. Landasan Teori | Menjelaskan *transfer learning* dan bobot pralatih Ultralytics | Hapus; ganti dengan penjelasan pelatihan dari awal dan alasan pemilihannya |
 | F. Tujuan Khusus (c) | "...hyperparameter tuning ... menggunakan metode *transfer learning*" | Ubah menjadi pelatihan YOLOv8 dari awal |
@@ -722,7 +758,7 @@ Proposal pengajuan judul (ditandatangani 2 November 2026) perlu direvisi agar se
 
 | Minggu | Kegiatan |
 |--------|----------|
-| 1 | Finalisasi keputusan D1-D3 bersama pembimbing, revisi proposal sesuai KTA, pedoman anotasi, jadwal validasi ahli |
+| 1 | Finalisasi keputusan D2-D3 bersama pembimbing, revisi proposal sesuai KTA, pedoman anotasi, jadwal validasi ahli |
 | 2 | Pemotretan tambahan (bila kurang tanaman/latar/kondisi), pembersihan data, pembatasan 300-500/kelas, `metadata.csv`, validasi jenis oleh ahli |
 | 3-4 | Anotasi *bounding box* |
 | 5 | Pembagian dataset, augmentasi, `data.yaml` |
@@ -752,6 +788,7 @@ Proposal pengajuan judul (ditandatangani 2 November 2026) perlu direvisi agar se
 - [ ] Pemilihan model memakai *validation set*; *testing set* dievaluasi sekali pada konfigurasi final.
 - [ ] Revisi proposal sesuai bagian 14 telah diserahkan dan disetujui.
 - [ ] Nama kelas memakai nama latin di kode, `data.yaml`, dan laporan; nama umum tampil sebagai keterangan (FR-22); label lama *Fireball* tidak terpakai.
+- [ ] Citra negatif disusun sesuai 7.7, false positive dievaluasi per jenis negatif (10b), dan ambang confidence dipilih dari validation (10c).
 - [ ] Tabel nama latin dan nama umum (bagian 5) divalidasi pengelola/ahli dan dilampirkan pada proposal/skripsi.
 - [ ] **[D3]** Prototipe Android berjalan di perangkat nyata; hasil *black-box*, FPS, dan waktu inferensi terdokumentasi.
 
@@ -790,16 +827,18 @@ Bagian ini merangkum semua hal yang sudah kita bahas, dalam urutan topik, supaya
 | **Jumlah tanaman per kelas** | Minimal 8-10 tanaman berbeda per kelas (ideal 12), ±35-40 foto per tanaman. | Satu tanaman difoto berkali-kali hanya menghasilkan satu "individu"; model akan menghafal tanaman. |
 | **Video (contoh Bromelia Ekor Naga)** | Format video valid sebagai sumber data, tetapi satu video berisi satu tanaman, jadi: ambil 1 frame tiap 0,5 detik, satu video = satu kelompok pembagian, porsi video ≤ ±40% per kelas, dan lengkapi dengan foto banyak sesi. Latar polos hanya sebagian kecil data. | Frame dari satu video hampir kembar; jika terpecah ke train dan test, akurasi palsu. |
 | **Dataset di internet** | Tidak ada dataset siap pakai untuk empat jenis target. Yang ada hanya proyek kecil di Roboflow Universe (mis. *Aechmea fasciata*) dan foto iNaturalist/EOL tanpa anotasi dengan lisensi beragam. Data internet hanya boleh jadi tambahan di *training set* (dengan sumber dan lisensi tercatat), bukan data utama. | Novelty penelitian adalah dataset primer dari Adenium Landscape; jenis hibrida/kultivar sering salah label di sumber umum; evaluasi harus mewakili kondisi lokasi. |
-| **Perubahan dataset terbaru (28 Nov 2026)** | 6.065 citra mentah dalam 5 folder: *N. carolinae* (Tricolor) 1.908, *N. punctatissima* (Polkadot) 822, *N. johannis* (Hijau) 1.190, *Vriesea carinata* (Ekor Naga) 1.619, Tidak Terdefinisi 526. Folder lama *Fireball* tidak lagi dipakai. | Semua kelas sudah di atas 300-500, jadi masalahnya kelebihan dan ketimpangan (rasio terbesar:terkecil ±2,3 kali). Dibatasi maksimal 500 per kelas. |
+| **Perubahan dataset terbaru (28 Nov 2026)** | 6.065 citra mentah dalam 5 folder: *N. carolinae* (Tricolor) 1.908, *N. punctatissima* (Polkadot) 822, *N. johannis* (Hijau) 1.190, *Vriesea carinata* (Ekor Naga) 1.619, Tidak Terdefinisi 526 (citra negatif, bukan kelas). Folder lama *Fireball* tidak lagi dipakai. | Semua kelas sudah di atas 300-500, jadi masalahnya kelebihan dan ketimpangan (rasio terbesar:terkecil ±2,3 kali). Dibatasi maksimal 500 per kelas. |
 | **Penamaan kelas (D4, selesai)** | Peneliti mengonfirmasi: *Neoregelia johannis* = Hijau; *Neoregelia punctatissima* = Polkadot; *Vriesea carinata* = Ekor Naga; *Neoregelia carolinae* = Tricolor. Seluruh dokumen dan kode memakai nama latin dengan nama pedagang/botani sebagai keterangan, dan model/aplikasi menampilkan keduanya. | Nama latin baku untuk ilmiah; nama umum memudahkan pegawai. Validasi ahli tetap dilakukan (7.6). |
 | **Tampilan nama ganda** | Model dilatih dengan nama latin; hasil ditampilkan berdua, mis. *Neoregelia johannis (Hijau)*, lewat `COMMON_NAMES`, `labels_display.txt`, dan `species_info.json`. Sel 7.1 dan keyword folder mengenali kedua jenis nama. | Peneliti ingin model dan aplikasi dapat dipahami lewat nama latin maupun nama pedagang/botani Indonesia. |
 | **Nama jenis Ekor Naga** | Dikonfirmasi peneliti: Ekor Naga = *Vriesea carinata* (bukan *Aechmea fasciata* seperti pada proposal awal). Proposal harus diperbarui. | Di video, daun hijau polos dengan bunga merah pipih sesuai *Vriesea*, bukan *Aechmea fasciata* yang berdaun keperakan bergaris. |
-| **Kelas "Tidak Terdefinisi" (D1)** | Default Opsi A (kelas ke-5). Saran: pertimbangkan Opsi B (citra *background* tanpa label) karena kelas heterogen tidak bisa divalidasi ahli sebagai satu jenis. | Mudah diganti dengan satu flag `UNDEFINED_AS_CLASS`. |
+| **Tidak Terdefinisi (D1, selesai)** | Peneliti menjelaskan: bukan kelas, melainkan contoh citra tanaman/objek **selain 4 jenis target**. Dipakai sebagai citra negatif tanpa label (`nc=4`), dibatasi ≤ 10% dari total citra target, dibagi per sesi ke train/val/test, tidak diaugmentasi, tidak diunggah ke Roboflow, dan dievaluasi dengan tingkat false positive (sel 10b). | Mengurangi false positive pada tanaman lain di persemaian; sesuai empat jenis pada proposal. |
+| **Citra negatif: komposisi dan ambang** | Tidak perlu banyak objek acak. Susun ±40% hard negative (mirip target), ±40% adegan persemaian tanpa target, ±20% variasi kondisi; mulai ±10% dari total citra target (±200 dari 526 yang ada), naik sampai ±15% bila false positive tinggi. Pilih ambang confidence dari validation; aplikasi menampilkan "Tidak terdefinisi" bila di bawah ambang. | YOLOv8 bersifat closed-set: tanpa contoh negatif dan ambang yang dipilih benar, tanaman lain yang mirip dipaksa menjadi salah satu dari 4 jenis. Kualitas (kemiripan dengan kondisi persemaian) lebih penting daripada jumlah. |
+| **Istilah "Tidak Terdefinisi"** | Skripsi: citra negatif (*background / non-target images*); aplikasi: "Tidak terdefinisi (bukan salah satu dari 4 jenis target)"; folder tetap `Tidak Terdefinisi`. Bukan kelas. | Menghindari kesan bahwa model punya kelas kelima. |
 | **Pelatihan dari awal vs transfer learning (D2)** | Dipertahankan dari awal sesuai keputusan Anda. Proposal ACC masih menyebut *transfer learning*, jadi sinkronkan dokumen. Pembanding *pretrained* opsional. | Dengan 300-500 citra per kelas, dari awal berisiko akurasi rendah; pembanding membantu argumen ilmiah. |
 | **Augmentasi** | Offline di notebook, hanya pada data train, setelah pembagian. Augmentasi bawaan Ultralytics juga hanya berlaku pada train. | Memenuhi catatan KTA tentang kebocoran data. |
 | **Skala tumpang tindih** | Rendah < 20%, sedang 20-50%, tinggi > 50%, dihitung otomatis dari kotak label (rumus di 7.5). Ambang disepakati dengan pembimbing. | KTA meminta skala kuantitatif; kotak persegi cenderung melebihkan tutupan, jadi perlu pemeriksaan manual 30 citra. |
 | **Audit `main.ipynb` (6 temuan)** | (1) satu video bisa terpecah ke beberapa subset karena batch 15 frame; (2) class ID Roboflow bisa tertukar tanpa error; (3) seed terbaik dipilih dari test; (4) analisis per kondisi tidak menemukan citra karena nama berkas Roboflow berbeda; (5) penyaring blur membuang 51% data karena diukur di resolusi asli; (6) `path: ./dataset` berisiko tidak terbaca Ultralytics. | Sudah diperbaiki sebagai sel tambahan atau patch kecil bertanda `[v1.3]`; perilaku lama dapat dipulihkan lewat parameter. |
-| **Yang tidak boleh diubah di notebook** | Pelatihan from scratch, 5 kelas, augmentasi offline setelah pembagian, alur Roboflow (`prepared_640` ke `annotated_export`), `data.yaml` relatif, parameter lama, dan blok Colab. | Keputusan Anda sebelumnya. Pengecualian: nama kelas ID 0-3 diperbarui ke nama latin sesuai D4 (ID 1 kini *Neoregelia johannis*). |
+| **Yang tidak boleh diubah di notebook** | Pelatihan from scratch, 4 kelas target + citra negatif, augmentasi offline setelah pembagian, alur Roboflow (`prepared_640` ke `annotated_export`), `data.yaml` relatif, parameter lama, dan blok Colab. | Keputusan Anda sebelumnya. Pengecualian: nama kelas ID 0-3 diperbarui ke nama latin sesuai D4 (ID 1 kini *Neoregelia johannis*). |
 
 ---
 
@@ -847,7 +886,7 @@ Setiap langkah punya **tujuan**, **yang dikerjakan**, dan **selesai bila**. Bagi
 
 **Langkah 0. Persiapan lingkungan**
 - Siapkan Google Colab (GPU), Google Drive, dan folder proyek `Klasifikasi_Jenis_Tanaman_Bromelia`.
-- Buat `main.ipynb` dari Lampiran B dengan skrip Lampiran C (`python build_notebook.py PRD.md main.ipynb`), lalu letakkan di folder proyek. Jalankan sel setup (1.1, 1.2) lalu sel konfigurasi (1.3 dan 1.3b).
+- Jika notebook belum ada, buat dahulu ke tujuan sementara dengan skrip Lampiran C dan tinjau sebelum dipindahkan ke folder proyek. Jangan menimpa `main.ipynb` aktif. Jalankan sel setup (1.1, 1.2) lalu sel konfigurasi (1.3 dan 1.3b).
 - Pasang dependensi: `ultralytics`, `opencv-python`, `numpy`, `pandas`, `Pillow`, `PyYAML`, `matplotlib`, `seaborn`, `scikit-learn`, `imagehash`, `tqdm`.
 - *Selesai bila:* sel konfigurasi mencetak jumlah kelas dan tidak ada folder yang tidak terpetakan (folder lama seperti Fireball akan tampil sebagai tidak terpetakan dan sengaja diabaikan).
 
@@ -855,6 +894,7 @@ Setiap langkah punya **tujuan**, **yang dikerjakan**, dan **selesai bila**. Bagi
 - Ambil ±500-540 foto mentah per kelas, minimal 8-10 tanaman berbeda per kelas, pagi dan siang, pada 2-3 hari berbeda.
 - Variasikan sudut (atas, samping, miring ±45°), jarak (dekat, sedang, jauh), pencahayaan (terang, teduh, sebagian bayangan). Komposisi latar ±60/25/15 (7.1).
 - Wawancara pengelola dan observasi lokasi untuk memetakan jenis; minta validasi jenis tertulis (7.6).
+- Ambil juga **foto negatif** ±200 (hard negative, adegan persemaian, variasi; bagian 7.7) di lokasi dan latar yang sama, tanpa tanaman target di dalam frame.
 - Taruh berkas di `raw_dataset/<nama folder kelas>/`. Beri nama frame video `namavideo_0001.jpg` (otomatis lewat sel ekstraksi).
 - *Selesai bila:* tiap kelas punya foto dari banyak tanaman dan sesi, dan daftar tanaman per kelas sudah ditandatangani pengelola.
 
@@ -869,7 +909,7 @@ Setiap langkah punya **tujuan**, **yang dikerjakan**, dan **selesai bila**. Bagi
 
 **Langkah 4. Pengelompokan, pemilihan, dan pembagian**
 - Setiap citra diberi `session_id` (burst HP, jendela waktu 10 menit, nomor berkas, atau satu video satu kelompok).
-- Pilih maksimal 500 citra per kelas secara beragam (round-robin antar `session_id`), lalu bagi 70/20/10 **per kelompok**, **sebelum augmentasi**.
+- Pilih maksimal 500 citra per kelas secara beragam (round-robin antar `session_id`), lalu bagi 70/20/10 **per kelompok**, **sebelum augmentasi**. Citra negatif "Tidak Terdefinisi" dibatasi ±10% dari total citra target dan ikut dibagi per sesi.
 - Sel 4.1 memverifikasi: tidak ada sesi atau video lintas subset, tidak ada nama berkas kembar lintas kelas, jumlah per kelas ≥ 300, sesi ≥ 8, dan sebaran pagi/siang pada test.
 - *Selesai bila:* sel 4.1 tidak menampilkan peringatan leakage, dan kelas di bawah 300 sudah ditindaklanjuti (tambah sesi).
 - **Penting:** bila anotasi sudah berjalan pada `prepared_640` lama, jangan jalankan ulang langkah 3-5 dengan data atau parameter berbeda. Untuk membekukan: `RUN_SELECTION=False`, `SESSION_WINDOW_MINUTES=1`, `VIDEO_FRAMES_PER_GROUP=15`.
@@ -879,7 +919,7 @@ Setiap langkah punya **tujuan**, **yang dikerjakan**, dan **selesai bila**. Bagi
 - *Selesai bila:* `prepared_640.zip` dan `metadata.csv` ada. Kolom `view`, `background`, `plant_id`, `validated` diisi manual.
 
 **Langkah 6. Anotasi di Roboflow *(manual)***
-1. Buat proyek *Object Detection* dan unggah `prepared_640` dengan pembagian train/valid/test dipertahankan (jangan diacak ulang).
+1. Buat proyek *Object Detection* dan unggah `prepared_640` dengan pembagian train/valid/test dipertahankan (jangan diacak ulang). Unggah **hanya folder 4 kelas target**; folder `Tidak Terdefinisi` tidak dianotasi dan tidak diunggah.
 2. Buat kelas dengan nama sesuai notebook. Urutan kelas boleh berbeda karena sel 7.1 memetakan ulang berdasarkan nama.
 3. Beri satu kotak per tanaman yang terlihat jelas, termasuk yang tumpang tindih. Objek terpotong > 50% atau tertutup berat boleh diabaikan sesuai pedoman anotasi. Tinjau acak ≥ 10% anotasi.
 4. Hasilkan versi **tanpa preprocessing dan tanpa augmentasi**, ekspor format **YOLOv8**, ekstrak ke `annotated_export/`.
@@ -887,7 +927,7 @@ Setiap langkah punya **tujuan**, **yang dikerjakan**, dan **selesai bila**. Bagi
 - *Selesai bila:* semua citra di tiga split berlabel.
 
 **Langkah 7. Impor label dan validasi**
-- Isi `ROBOFLOW_EXPORT_DIR`, jalankan sel 7 (salin ke `dataset/`), 7.1 (pemetaan ulang class ID berdasarkan nama kelas), `data.yaml`, 7.3 (pra-pemeriksaan Ultralytics), dan 7.4 (validasi label serta `overlap_pct`).
+- Isi `ROBOFLOW_EXPORT_DIR`, jalankan sel 7 (salin ke `dataset/`), 7.0b (tambahkan citra negatif tanpa label), 7.1 (pemetaan ulang class ID berdasarkan nama kelas), `data.yaml`, 7.3 (pra-pemeriksaan Ultralytics), dan 7.4 (validasi label serta `overlap_pct`).
 - Skala tumpang tindih: untuk tiap kotak *i*, `o_i = max_j luas(i∩j)/luas(i)`; `overlap_pct = max_i o_i`; rendah < 20%, sedang 20-50%, tinggi > 50%.
 - *Selesai bila:* tidak ada label bermasalah, pemetaan kelas tercetak benar, dan `metadata.csv` memuat `overlap_pct`. Periksa manual ≥ 30 citra acak untuk kewajaran skala.
 
@@ -903,7 +943,7 @@ Setiap langkah punya **tujuan**, **yang dikerjakan**, dan **selesai bila**. Bagi
 - *Selesai bila:* `reports/validation_metrics.csv` ada dan `BEST_SEED_BY_VAL` terisi.
 
 **Langkah 10. Evaluasi dan analisis**
-1. `RUN_EVAL_VAL=True`: periksa validasi.
+1. `RUN_EVAL_VAL=True`: periksa validasi, lalu sel 10b untuk false positive pada citra negatif (per jenis negatif) dan sel 10c untuk memilih ambang confidence dari validation.
 2. Evaluasi **test sekali** pada model final (Precision, Recall, F1, mAP@0.5, mAP@0.5:0.95, per kelas, mean ± std lintas seed, confusion matrix). Setelah berjalan, test dikunci.
 3. Sel 11b: evaluasi per kondisi (pagi/siang, rendah/sedang/tinggi, sudut) dengan evaluator Ultralytics (IoU). Subset < 20 citra ditandai eksploratori.
 4. Analisis kesalahan: pasangan kelas tertukar, citra tanpa deteksi, *false positive*, galeri citra salah.
@@ -920,6 +960,7 @@ Setiap langkah punya **tujuan**, **yang dikerjakan**, dan **selesai bila**. Bagi
 **Langkah 13. Aplikasi Android [D3]**
 - Teknologi: Kotlin, Android Studio, CameraX, TensorFlow Lite/LiteRT, inferensi *on-device*. Izin hanya `CAMERA`, tanpa `INTERNET`.
 - Layar: kamera real-time (kotak, nama jenis, skor), galeri, info jenis (nama latin dan nama umum dari `species_info.json`; fakta botani lain diisi peneliti), pengaturan (ambang confidence 0,25 dan IoU NMS 0,45), benchmark (waktu pra-proses, inferensi, pasca-proses, FPS, ekspor CSV).
+- Bila tidak ada deteksi di atas ambang, tampilkan "Tidak terdefinisi (bukan salah satu dari 4 jenis target)". Itu pesan aplikasi, bukan kelas model. Ambang default diambil dari `reports/threshold_selection.csv` (sel 10c); 0,25 bila belum ada.
 - Alur inferensi yang wajib sama dengan pelatihan:
   1. Ambil frame, putar sesuai rotasi, ubah ke RGB.
   2. Letterbox ke `imgsz×imgsz`, padding 114.
@@ -954,12 +995,12 @@ Sel baru: 1.3b (parameter tambahan), 3.5 (filter dan pemilihan subset), 4.1 (ver
 ## 20. Panduan Coding dengan Antigravity
 
 ### 20.1 Cara pakai
-1. Simpan dokumen ini sebagai `PRD.md` di folder proyek. **`main.ipynb` belum ada**: agent membuatnya dari Lampiran B pada Fase 0. Data asli tidak perlu ada di folder Antigravity.
+1. Simpan dokumen ini sebagai `PRD.md` di folder proyek. Workspace ini sudah memiliki `main.ipynb`; jangan jalankan Fase 0 di atas file tersebut. Jika notebook belum ada, bangun ke file baru lalu tinjau sebelum mengganti notebook aktif. Data asli tidak perlu ada di folder Antigravity.
 2. Kerjakan **per fase**, tempel prompt di bawah satu per satu. Baca rencana agent sebelum menyetujui eksekusi.
 3. Agent tidak punya GPU atau data asli: ia menulis, menguji dengan data tiruan, dan memperbaiki kode. Pelatihan dijalankan di Colab.
 
 ### 20.2 Aturan wajib agent
-1. Bila `main.ipynb` belum ada, buat **persis** dari Lampiran B memakai skrip Lampiran C tanpa mengubah isi sel. Bila sudah ada, edit, jangan tulis ulang. Hanya sel baru atau patch kecil bertanda `[v1.4]`; ragu = jangan ubah, lapor.
+1. Bila `main.ipynb` belum ada, buat dari Lampiran B memakai skrip Lampiran C. Bila sudah ada, edit notebook aktif, jangan tulis ulang atau hilangkan output yang masih berguna. Perubahan harus kecil, ditandai versi, diuji, dan disinkronkan kembali ke Lampiran B. Jangan memakai `--force` pada notebook aktif tanpa persetujuan eksplisit.
 2. Patuhi daftar "yang tidak boleh diubah" (bagian 18, baris terakhir).
 3. Test set dikunci: jangan memilih model, seed, atau ambang dari test.
 4. Pembagian per kelompok sebelum augmentasi.
@@ -979,11 +1020,11 @@ Setelah aku setuju, kerjakan hanya fase yang aku sebut. Bahasa Indonesia. Jangan
 jenis tanaman. Kamu tidak punya data asli atau GPU: pakai data tiruan untuk pengujian.
 ```
 
-**Prompt Fase 0: membuat main.ipynb dari PRD**
+**Prompt Fase 0: membuat notebook baru dari PRD (hanya bila belum ada)**
 ```
-Buat main.ipynb dari Lampiran B PRD.md dengan menjalankan skrip pada Lampiran C (simpan sebagai
-build_notebook.py): python build_notebook.py PRD.md main.ipynb. Jangan menulis ulang atau "memperbaiki" isi sel.
-Setelah selesai: (1) pastikan jumlah sel 48 dan id sel unik, (2) periksa sintaks semua sel kode (abaikan baris
+Buat notebook baru dari Lampiran B PRD.md dengan menjalankan skrip pada Lampiran C (simpan sebagai
+build_notebook.py): python build_notebook.py PRD.md /tmp/bromelia-main-review.ipynb. Jangan menimpa notebook aktif dan jangan menulis ulang atau "memperbaiki" isi sel.
+Setelah selesai: (1) pastikan jumlah sel 53 dan id sel unik, (2) periksa sintaks semua sel kode (abaikan baris
 magic "!", pertahankan indentasi), (3) laporkan hasilnya. Jangan menjalankan sel yang butuh GPU, Drive, atau data
 asli. Akhiri dengan laporan singkat.
 ```
@@ -1031,9 +1072,9 @@ tabel Langkah 15. Jangan mengisi angka yang belum ada: tulis "belum tersedia". J
 
 ## Lampiran B. Kode Lengkap `main.ipynb`
 
-Bagian ini adalah **sumber tunggal** notebook. Setiap sel ditandai `<!-- CELL type=... id=... -->` lalu dibungkus pagar 4 backtick. Jangan mengubah penanda dan pagar agar skrip Lampiran C dapat membacanya. Urutan sel di bawah adalah urutan di notebook.
+Bagian ini disinkronkan dari notebook aktif di workspace. Setiap sel ditandai `<!-- CELL type=... id=... -->` lalu dibungkus pagar 4 backtick agar dapat dibaca skrip Lampiran C.
 
-Notebook ini bertipe nbformat 4.5, kernel Python 3, dirancang untuk Google Colab (GPU) maupun lokal. Parameter diubah **hanya** pada sel konfigurasi (Sel 5 dan Sel 6). Peta fungsi tiap bagian ada di bagian 10.1 dan 19.2.
+Notebook bertipe nbformat 4.5, kernel Python 3, dirancang untuk Google Colab (GPU) maupun lokal. Parameter utama diubah pada sel konfigurasi (Sel 5 dan Sel 6).
 
 | No | Jenis | ID | Isi (baris pertama) |
 |---|---|---|---|
@@ -1048,7 +1089,7 @@ Notebook ini bertipe nbformat 4.5, kernel Python 3, dirancang untuk Google Colab
 | 9 | code | `778e16ed` | def get_exif_datetime(img_path): |
 | 10 | markdown | `7fc5bfce` | --- |
 | 11 | code | `7e0f029c` | cleaning_log = [] |
-| 12 | code | `v13-011` | # === 3.5 [v1.3] Filter tambahan & fungsi pemilihan subset (KTA: 300-500 |
+| 12 | code | `v13-011` | # === 3.5 [v1.3] Filter tambahan & fungsi pemilihan subset (KTA: 300-500 citra asli per kelas) === |
 | 13 | markdown | `f31a2ff2` | --- |
 | 14 | code | `ac169559` | def assign_session_id(row): |
 | 15 | code | `v13-014` | # === 4.1 [v1.3] Verifikasi anti-leakage & kecukupan data per kelas === |
@@ -1058,33 +1099,38 @@ Notebook ini bertipe nbformat 4.5, kernel Python 3, dirancang untuk Google Colab
 | 19 | markdown | `ed72a8ff` | --- |
 | 20 | markdown | `c69c7553` | --- |
 | 21 | code | `e7da0228` | # Mapping split Roboflow -> split dataset |
-| 22 | code | `v13-021` | # === 7.1 [v1.3] Cek urutan kelas Roboflow & pemetaan ulang class ID === |
-| 23 | code | `69721c11` | # Generate data.yaml |
-| 24 | code | `v13-023` | # === 7.3 [v1.3] Pra-pemeriksaan dataset untuk Ultralytics === |
-| 25 | code | `v13-024` | # === 7.4 [v1.3] Validasi label & skala tumpang tindih otomatis (PRD 7.5 |
-| 26 | markdown | `beeda4f8` | --- |
-| 27 | code | `bf7a40a2` | def augment_image_and_label(img, labels, aug_type): |
-| 28 | markdown | `0c56e1f0` | --- |
-| 29 | code | `32794d6a` | from ultralytics import YOLO |
-| 30 | code | `57bed163` | # --- Opsional: Hyperparameter Tuning --- |
-| 31 | code | `df349510` | # --- Visualisasi kurva pelatihan --- |
-| 32 | code | `v13-031` | # === 9.3 [v1.3] Pemilihan seed/model dari VALIDATION set (bukan test) = |
-| 33 | markdown | `ba956fe2` | --- |
-| 34 | code | `c16dfaa4` | from ultralytics import YOLO |
-| 35 | code | `13447063` | # --- Confusion Matrix (Best Seed) --- |
-| 36 | markdown | `425cfa15` | --- |
-| 37 | code | `f89f8d08` | from ultralytics import YOLO |
-| 38 | markdown | `v13-037` | ## 11b. [v1.3] Evaluasi per Kondisi dengan Pencocokan IoU |
-| 39 | code | `v13-038` | from ultralytics import YOLO |
-| 40 | markdown | `b680899a` | --- |
-| 41 | code | `5c8abf9c` | from ultralytics import YOLO |
-| 42 | code | `459bb1c2` | # --- Galeri Visual Error --- |
-| 43 | markdown | `0f4e0d64` | --- |
-| 44 | code | `fc3b8b6e` | from ultralytics import YOLO |
-| 45 | markdown | `v13-044` | --- |
-| 46 | code | `v13-045` | from ultralytics import YOLO |
-| 47 | markdown | `v14-cn0` | ## 14b. [v1.4] Tabel Nama Kelas (nama latin + nama umum) |
-| 48 | code | `v14-cn1` | df_class_names = pd.DataFrame([{ |
+| 22 | code | `v14-negadd` | # === 7.0b [v1.4] Tambahkan citra negatif 'Tidak Terdefinisi' (bukan kelas, tanpa label) === |
+| 23 | code | `v13-021` | # === 7.1 [v1.3] Cek urutan kelas Roboflow & pemetaan ulang class ID === |
+| 24 | code | `69721c11` | # Generate data.yaml |
+| 25 | code | `v13-023` | # === 7.3 [v1.3] Pra-pemeriksaan dataset untuk Ultralytics === |
+| 26 | code | `v13-024` | # === 7.4 [v1.3] Validasi label & skala tumpang tindih otomatis (PRD 7.5, catatan KTA) === |
+| 27 | markdown | `beeda4f8` | --- |
+| 28 | code | `bf7a40a2` | def augment_image_and_label(img, labels, aug_type): |
+| 29 | markdown | `0c56e1f0` | --- |
+| 30 | code | `32794d6a` | from ultralytics import YOLO |
+| 31 | code | `57bed163` | # --- Opsional: Hyperparameter Tuning --- |
+| 32 | code | `df349510` | # --- Visualisasi kurva pelatihan --- |
+| 33 | code | `v13-031` | # === 9.3 [v1.3] Pemilihan seed/model dari VALIDATION set (bukan test) === |
+| 34 | markdown | `ba956fe2` | --- |
+| 35 | code | `c16dfaa4` | import json |
+| 36 | code | `13447063` | # --- Confusion Matrix (Best Seed) --- |
+| 37 | markdown | `v14-negmd` | ## 10b. [v1.4] Evaluasi Citra Negatif (False Positive) |
+| 38 | code | `v14-negcode` |  |
+| 39 | markdown | `v15-thrmd` | ## 10c. [v1.5] Pemilihan Ambang Confidence dari Validation Set |
+| 40 | code | `v15-thrcode` | def _iou_xyxy(a, b): |
+| 41 | markdown | `425cfa15` | --- |
+| 42 | code | `f89f8d08` | from ultralytics import YOLO |
+| 43 | markdown | `v13-037` | ## 11b. [v1.3] Evaluasi per Kondisi dengan Pencocokan IoU |
+| 44 | code | `v13-038` | from ultralytics import YOLO |
+| 45 | markdown | `b680899a` | --- |
+| 46 | code | `5c8abf9c` | from ultralytics import YOLO |
+| 47 | code | `459bb1c2` | # --- Galeri Visual Error --- |
+| 48 | markdown | `0f4e0d64` | --- |
+| 49 | code | `fc3b8b6e` | from ultralytics import YOLO |
+| 50 | markdown | `v13-044` | --- |
+| 51 | code | `v13-045` | import json |
+| 52 | markdown | `v14-cn0` | ## 14b. [v1.4] Tabel Nama Kelas (nama latin + nama umum) |
+| 53 | code | `v14-cn1` | df_class_names = pd.DataFrame([{ |
 
 ### Sel 1
 
@@ -1111,7 +1157,7 @@ Import library, konfigurasi path, dan parameter global.
 ````markdown
 ---
 ## Catatan Revisi v1.3 (saran tambahan, sel lama tidak dihapus)
-Semua perubahan bertanda **`[v1.3]`** di komentar kode. Struktur, urutan bagian, nama variabel, **from scratch**, 5 kelas (`nc=5`), augmentasi offline setelah pembagian, dan alur Roboflow (`prepared_640` → `annotated_export`) **tidak diubah**.
+Semua perubahan bertanda versi pada komentar kode. Struktur riset, **from scratch**, empat kelas target (`nc=4`) dengan citra negatif tanpa kelas, augmentasi offline setelah pembagian, dan alur Roboflow (`prepared_640` → `annotated_export`) dipertahankan.
 
 | Sel | Perubahan | Cara menonaktifkan |
 |---|---|---|
@@ -1128,8 +1174,12 @@ Semua perubahan bertanda **`[v1.3]`** di komentar kode. Struktur, urutan bagian,
 | 11 | Perbaikan pencocokan nama berkas; **11b (baru)** evaluasi per kondisi dengan IoU | n/a |
 | **14 (baru)** | Ekspor TFLite untuk Android **[D3]** | `RUN_EXPORT_TFLITE=False` |
 | **14b (baru)** | `reports/class_names.csv` (nama latin + nama umum) | n/a |
+| **7.0b, 10b, 10c (v1.4/v1.5)** | Citra negatif tanpa label, evaluasi false positive per jenis, dan confidence threshold yang dipilih dari validation | `UNDEFINED_AS_BACKGROUND=False`, `RUN_EVAL_TEST=False` |
+| **Proteksi workspace** | Evaluasi test dikunci; builder tidak menimpa notebook aktif; ringkasan cleaning/split dan laporan skripsi disimpan | `FORCE_REVAL_TEST=True` hanya untuk evaluasi ulang eksplisit |
 
-**Penting bila anotasi sudah berjalan** pada `prepared_640` lama: jangan jalankan ulang bagian 3-5 dengan data atau parameter berbeda karena himpunan citra dan pembagian akan berubah dan label lama tidak cocok. Untuk membekukan, set `RUN_SELECTION=False`, `SESSION_WINDOW_MINUTES=1`, `VIDEO_FRAMES_PER_GROUP=15`.
+**Output eksekusi yang tersimpan berasal dari run terdahulu.** Setelah perubahan skema menjadi 4 kelas target + citra negatif, jalankan ulang sel yang berubah sebelum memakai angka atau artefak tersebut sebagai hasil eksperimen.
+
+Penting bila anotasi sudah berjalan pada `prepared_640` lama: jangan jalankan ulang bagian 3-5 dengan data atau parameter berbeda karena himpunan citra dan pembagian akan berubah dan label lama tidak cocok. Untuk membekukan, set `RUN_SELECTION=False`, `SESSION_WINDOW_MINUTES=1`, `VIDEO_FRAMES_PER_GROUP=15`.
 ````
 
 ### Sel 3
@@ -1275,7 +1325,7 @@ for d in [REPORTS_DIR, RUNS_DIR]:
 # === Definisi Kelas Target ===
 CLASS_DEFINITIONS = [
     # [v1.4] Nama kelas = NAMA LATIN. Keyword folder mencakup nama latin dan nama pedagang/botani Indonesia.
-    (0, 'Neoregelia punctatissima', ['punctatissima', 'polkadot', 'tokek']),
+    (0, 'Neoregelia punctatissima', ['punctatissima', 'polkadot']),
     (1, 'Neoregelia johannis',       ['johannis', 'hijau']),          # [v1.4] menggantikan Fireball (nama pedagang: Hijau)
     (2, 'Vriesea carinata',          ['carinata', 'ekor_naga', 'ekor naga']),
     (3, 'Neoregelia carolinae',      ['carolinae', 'tricolor']),
@@ -1285,7 +1335,7 @@ CLASS_DEFINITIONS = [
 # [v1.4] Keterangan nama umum (pedagang Indonesia / botani Indonesia). Model dilatih dengan nama latin;
 # nama umum dipakai untuk tampilan (inferensi, labels_display, aplikasi Android).
 COMMON_NAMES = {
-    0: ['Polkadot', 'Tokek'],   # Polkadot = nama pedagang Indonesia; 'Tokek' dipakai pada proposal awal
+    0: ['Polkadot'],            # nama pedagang Indonesia
     1: ['Hijau'],               # nama pedagang Indonesia
     2: ['Ekor Naga'],           # nama botani Indonesia
     3: ['Tricolor'],            # nama botani Indonesia
@@ -1347,7 +1397,7 @@ NAME_TO_ID = {cname: cid for cid, cname, _ in CLASS_DEFINITIONS}
 # ============================================================
 # PARAMETER GLOBAL (PRD Bagian 8.2 & 10.1)
 # ============================================================
-UNDEFINED_AS_CLASS = True       # True = kelas ke-5 (nc:5); False = background (nc:4)
+UNDEFINED_AS_CLASS = False      # [v1.4] D1 selesai: False = 'Tidak Terdefinisi' BUKAN kelas (nc=4); dipakai sebagai citra negatif/background (lihat UNDEFINED_AS_BACKGROUND)
 BLUR_THRESHOLD = 100            # Varians Laplacian minimum citra tajam
 DHASH_THRESHOLD = 5             # Hamming distance threshold near-duplicate
 SPLIT_RATIO = [0.7, 0.2, 0.1]  # train (70%) / val (20%) / test (10%)
@@ -1377,7 +1427,7 @@ print(f'Split Ratio            : Train {SPLIT_RATIO[0]*100:.0f}% / Val {SPLIT_RA
 print(f'Blur & dHash Threshold : Blur<{BLUR_THRESHOLD}, dHash<={DHASH_THRESHOLD}')
 print()
 
-# Tampilkan status SEMUA 5 kelas target
+# Tampilkan status semua folder data (4 kelas target + citra negatif)
 print('Status Folder Kelas (raw_dataset/):')
 total_found = 0
 for cid, cname, _ in CLASS_DEFINITIONS:
@@ -1413,6 +1463,18 @@ VIDEO_FRAMES_PER_GROUP = None   # None = satu video satu kelompok (lama: 15)
 OVERLAP_BINS = [20, 50]         # rendah < 20 | sedang 20-50 | tinggi > 50 (persen)
 MINORITY_CLASS_ID_OVERRIDE = None   # None = otomatis dari jumlah kotak label train
 RUN_EXPORT_TFLITE = False       # bagian 14 [D3]
+FORCE_REVAL_TEST = False        # [v1.4] True untuk mengulang evaluasi test (abaikan kunci)
+RUN_EVAL_TEST = False           # [v1.4] evaluasi citra negatif pada test hanya setelah model final dipilih
+
+# --- [v1.4] Citra negatif: 'Tidak Terdefinisi' = tanaman/objek selain 4 jenis target (BUKAN kelas) ---
+BG_NAME = 'Tidak Terdefinisi'
+UNDEFINED_AS_BACKGROUND = True  # True = folder dipakai sebagai citra negatif tanpa label (nc=4); False = folder diabaikan
+BACKGROUND_MAX_RATIO = 0.10     # maksimal rasio citra negatif terhadap total citra target (saran Ultralytics: <= 10%)
+SKIP_AUG_FOR_NEGATIVES = True   # citra negatif tidak diaugmentasi (supaya rasionya tetap)
+NEG_CONF_THRESHOLDS = [0.25, 0.5]   # ambang confidence untuk menghitung false positive pada citra negatif
+THRESHOLD_GRID = (0.10, 0.90, 0.05)  # [v1.5] rentang pencarian ambang confidence: (awal, akhir, langkah)
+NEG_FP_RATE_MAX = 0.05          # [v1.5] batas false positive pada citra negatif untuk memilih ambang (sepakati dengan pembimbing)
+BEST_CONF_THRESHOLD = None      # [v1.5] diisi otomatis oleh sel 10c; None = belum dipilih (pakai 0.25)
 
 _RF_SUFFIX = re.compile(r'_(jpg|jpeg|png)\.rf\.[0-9a-fA-F]+$', re.I)
 
@@ -1617,7 +1679,8 @@ for folder_name, (class_id, class_name) in CLASS_MAP.items():
         continue
     
     # Skip kelas "Tidak Terdefinisi" jika tidak dijadikan kelas
-    if not UNDEFINED_AS_CLASS and class_name == 'Tidak Terdefinisi':
+    # [v1.4] Bila UNDEFINED_AS_BACKGROUND=True, folder ini DIPAKAI sebagai citra negatif (tanpa label), bukan kelas.
+    if not UNDEFINED_AS_CLASS and class_name == 'Tidak Terdefinisi' and not UNDEFINED_AS_BACKGROUND:
         print(f'SKIP: {folder_name} (UNDEFINED_AS_CLASS=False)')
         continue
     
@@ -1816,6 +1879,11 @@ print(df_clean['class'].value_counts().to_string())
 # Simpan log
 df_log = pd.DataFrame(cleaning_log)
 df_log.to_csv(REPORTS_DIR / 'cleaning_log.csv', index=False)
+_clean_summary = [{'stage': 'raw', 'count': len(df_raw)},
+                   {'stage': 'accepted', 'count': len(df_clean)}]
+if not df_log.empty:
+    _clean_summary.extend({'stage': k, 'count': int(v)} for k, v in df_log['stage'].value_counts().items())
+pd.DataFrame(_clean_summary).to_csv(REPORTS_DIR / 'cleaning_summary.csv', index=False)
 print(f'\nLog pembersihan disimpan: {REPORTS_DIR / "cleaning_log.csv"}')
 
 # Visualisasi distribusi skor blur
@@ -1862,22 +1930,32 @@ if RUN_EXTRA_FILTERS:
 
 
 def select_subset(df, cap=None, seed=None):
-    """Pilih maksimal `cap` citra per kelas secara beragam: round-robin antar session_id (bukan acak murni)."""
+    """Pilih maksimal `cap` citra per kelas secara beragam (round-robin antar session_id).
+    [v1.4] Citra negatif (Tidak Terdefinisi) dibatasi BACKGROUND_MAX_RATIO x total citra target."""
     cap = cap or MAX_PER_CLASS
     rng = random.Random(SEEDS[0] if seed is None else seed)
-    keep = []
-    for cls_name, d in df.groupby('class'):
+
+    def _pick(d, n):
         by = defaultdict(list)
         for idx, sid in d['session_id'].items():
             by[sid].append(idx)
         for sid in by:
             rng.shuffle(by[sid])
         order, chosen = sorted(by), []
-        while len(chosen) < min(cap, len(d)) and any(by.values()):
+        while len(chosen) < min(n, len(d)) and any(by.values()):
             for sid in order:
-                if by[sid] and len(chosen) < cap:
+                if by[sid] and len(chosen) < n:
                     chosen.append(by[sid].pop())
-        keep += chosen
+        return chosen
+
+    keep = []
+    for cls_name, d in df.groupby('class'):
+        if (not UNDEFINED_AS_CLASS) and cls_name == BG_NAME:
+            continue
+        keep += _pick(d, cap)
+    bg = df[df['class'] == BG_NAME]
+    if (not UNDEFINED_AS_CLASS) and len(bg):
+        keep += _pick(bg, int(BACKGROUND_MAX_RATIO * len(keep)))
     return df.loc[sorted(keep)].reset_index(drop=True)
 ````
 
@@ -1923,12 +2001,7 @@ def assign_session_id(row):
     if m_ts:
         return f"{cls}_{m_ts.group(1)}"
         
-    # 3. Nomor berurutan / frame video (batch 15 frame per pot)
-    m_num = re.search(r'\((\d+)\)', fname)
-    if m_num:
-        batch = int(m_num.group(1)) // 15
-        return f"{cls}_batch_{batch}"
-        
+    # 3. Frame video harus diperiksa sebelum nomor dalam tanda kurung pada nama video.
     m_frame = re.search(r'_(\d{4})\.jpg', fname)
     if m_frame:
         base = re.sub(r'_\d{4}\.jpg', '', fname)
@@ -1936,7 +2009,13 @@ def assign_session_id(row):
             return f"{cls}_{base}_video"
         batch = int(m_frame.group(1)) // int(VIDEO_FRAMES_PER_GROUP)
         return f"{cls}_{base}_batch_{batch}"
-        
+
+    # Nomor berurutan yang bukan frame video (perilaku lama).
+    m_num = re.search(r'\((\d+)\)', fname)
+    if m_num:
+        batch = int(m_num.group(1)) // 15
+        return f"{cls}_batch_{batch}"
+
     return f"{cls}_unknown"
 
 
@@ -1976,7 +2055,7 @@ def split_groups_balanced(group_sizes, target_ratios=(0.7, 0.2, 0.1), seed=42):
         best_bin = deficits.index(max(deficits))
         bins[best_bin].append(gid)
         bin_counts[best_bin] += count
-        
+
     return set(bins[0]), set(bins[1]), set(bins[2])
 
 
@@ -2021,6 +2100,10 @@ for cls_name in df_clean['class'].unique():
 
 if not has_leakage:
     print('✓ Tidak ada session leakage terdeteksi (Anti Data Leakage Berhasil)')
+
+# Simpan ringkasan pembagian untuk Bab III tanpa mengubah metadata sumber.
+_split_summary = df_clean.groupby(['class', 'split']).size().unstack(fill_value=0).reset_index()
+_split_summary.to_csv(REPORTS_DIR / 'split_summary.csv', index=False)
 ````
 
 ### Sel 15
@@ -2032,9 +2115,10 @@ rep_rows = []
 for cls_name, d in df_clean.groupby('class'):
     rep_rows.append({'class': cls_name, 'citra': len(d), 'sesi': d['session_id'].nunique(),
                      'train': (d['split'] == 'train').sum(), 'val': (d['split'] == 'val').sum(), 'test': (d['split'] == 'test').sum()})
-    if len(d) < MIN_PER_CLASS:
+    _neg = (not UNDEFINED_AS_CLASS) and cls_name == BG_NAME   # [v1.4] citra negatif bukan kelas
+    if len(d) < MIN_PER_CLASS and not _neg:
         print(f'⚠ {cls_name}: {len(d)} citra < minimal {MIN_PER_CLASS} (KTA). Tambah sesi pemotretan.')
-    if d['session_id'].nunique() < MIN_GROUPS_PER_CLASS:
+    if d['session_id'].nunique() < MIN_GROUPS_PER_CLASS and not _neg:
         print(f'⚠ {cls_name}: hanya {d["session_id"].nunique()} sesi (< {MIN_GROUPS_PER_CLASS}). Tulis sebagai keterbatasan atau tambah tanaman/sesi berbeda.')
 print(pd.DataFrame(rep_rows).to_string(index=False))
 
@@ -2115,6 +2199,8 @@ for idx, row in tqdm(df_clean.iterrows(), total=len(df_clean), desc='Preprocessi
         'filename': row['filename'],
         'class': cls_name,
         'class_id': row['class_id'],
+        'role': 'negatif' if ((not UNDEFINED_AS_CLASS) and cls_name == BG_NAME) else 'target',   # [v1.4]
+        'neg_type': '',       # [v1.5] untuk citra negatif: hard_negative / adegan_persemaian / variasi (isi manual)
         'session_id': row['session_id'],
         'plant_id': '',       # Diisi manual nanti
         'lighting': row['lighting'],
@@ -2197,7 +2283,7 @@ Bagian ini **tidak dijalankan sebagai kode**. Ikuti langkah berikut untuk melaku
    - `Neoregelia johannis` (ID: 1), nama pedagang: Hijau
    - `Vriesea carinata` (ID: 2), nama botani Indonesia: Ekor Naga
    - `Neoregelia carolinae` (ID: 3), nama botani Indonesia: Tricolor
-   - `Tidak Terdefinisi` (ID: 4) — hanya jika `UNDEFINED_AS_CLASS=True`
+   - ~~`Tidak Terdefinisi`~~ **[v1.4] bukan kelas.** Folder `prepared_640/<split>/Tidak Terdefinisi/` adalah citra negatif (tanaman/objek selain 4 jenis target): **jangan dianotasi dan jangan diunggah ke Roboflow**. Sel 7.0b menambahkannya otomatis sebagai citra tanpa label.
 
 4. **Anotasi bounding box**
    - Satu bounding box per tanaman Bromelia yang terlihat.
@@ -2313,6 +2399,45 @@ for split in ['train', 'val', 'test']:
 
 ### Sel 22
 
+<!-- CELL type=code id=v14-negadd -->
+````python
+# === 7.0b [v1.4] Tambahkan citra negatif 'Tidak Terdefinisi' (bukan kelas, tanpa label) ===
+# Citra negatif = tanaman/objek selain 4 jenis target. Tidak dianotasi dan tidak melewati Roboflow;
+# disalin langsung dari prepared_640 dengan file label KOSONG, mengikuti split hasil pembagian per sesi.
+def add_negatives():
+    if UNDEFINED_AS_CLASS or not UNDEFINED_AS_BACKGROUND:
+        print('Citra negatif tidak dipakai (UNDEFINED_AS_CLASS=True atau UNDEFINED_AS_BACKGROUND=False).')
+        return
+    existing = {s: {canon_key(f.name) for f in (DATASET_DIR / 'images' / s).glob('*')
+                    if f.suffix.lower() in IMG_EXTS and '_aug_' not in f.stem} for s in ['train', 'val', 'test']}
+    added, collide = defaultdict(int), 0
+    for s in ['train', 'val', 'test']:
+        src = PREPARED_DIR / s / BG_NAME
+        if not src.exists():
+            continue
+        for f in sorted(src.glob('*')):
+            if f.suffix.lower() not in IMG_EXTS or canon_key(f.name) in existing[s]:
+                continue
+            dst = DATASET_DIR / 'images' / s / f.name
+            if dst.exists():
+                collide += 1
+                continue
+            shutil.copy2(f, dst)
+            (DATASET_DIR / 'labels' / s / (f.stem + '.txt')).write_text('')
+            added[s] += 1
+    print('Citra negatif ditambahkan:', dict(added), '| bentrok nama dilewati:', collide)
+    for s in ['train', 'val', 'test']:
+        imgs = [f for f in (DATASET_DIR / 'images' / s).glob('*') if f.suffix.lower() in IMG_EXTS and '_aug_' not in f.stem]
+        neg = sum(1 for f in imgs if (DATASET_DIR / 'labels' / s / (f.stem + '.txt')).exists()
+                  and (DATASET_DIR / 'labels' / s / (f.stem + '.txt')).stat().st_size == 0)
+        if imgs:
+            print(f'  {s}: {len(imgs)} citra asli, {neg} tanpa label ({neg / len(imgs):.1%})')
+
+add_negatives()
+````
+
+### Sel 23
+
 <!-- CELL type=code id=v13-021 -->
 ````python
 # === 7.1 [v1.3] Cek urutan kelas Roboflow & pemetaan ulang class ID ===
@@ -2341,6 +2466,8 @@ else:
     for j, n in enumerate(_names):
         if _key(n) not in _ours:
             raise SystemExit(f"Nama kelas Roboflow '{n}' tidak cocok dengan CLASS_DEFINITIONS. Samakan penulisan nama kelas.")
+        if not UNDEFINED_AS_CLASS and _ours[_key(n)] >= 4:
+            raise SystemExit("Ekspor Roboflow masih memuat 'Tidak Terdefinisi' sebagai kelas. Hapus kelas itu dan ekspor ulang empat kelas target saja.")
         _remap[j] = _ours[_key(n)]
     print('Pemetaan kelas Roboflow -> notebook:', {_names[j]: i for j, i in _remap.items()})
     if all(j == i for j, i in _remap.items()):
@@ -2348,7 +2475,10 @@ else:
     else:
         _fixed = 0
         for rf_split, ds_split in SPLIT_MAP_ROBOFLOW.items():
-            for lab in (ANNOTATED_DIR / rf_split / 'labels').glob('*.txt'):
+            _rf_labels = ANNOTATED_DIR / rf_split / 'labels'
+            if not _rf_labels.exists():
+                _rf_labels = ANNOTATED_DIR / 'labels' / rf_split
+            for lab in _rf_labels.glob('*.txt'):
                 lines = []
                 for line in lab.read_text().splitlines():
                     v = line.split()
@@ -2360,7 +2490,7 @@ else:
         print(f'⚠ Urutan kelas berbeda: {_fixed} label ditulis ulang dengan class ID yang benar.')
 ````
 
-### Sel 23
+### Sel 24
 
 <!-- CELL type=code id=69721c11 -->
 ````python
@@ -2387,7 +2517,7 @@ with open(yaml_path) as f:
     print(f.read())
 ````
 
-### Sel 24
+### Sel 25
 
 <!-- CELL type=code id=v13-023 -->
 ````python
@@ -2404,7 +2534,7 @@ except Exception as e:
     print('⚠ Pra-pemeriksaan dataset gagal:', e)
 ````
 
-### Sel 25
+### Sel 26
 
 <!-- CELL type=code id=v13-024 -->
 ````python
@@ -2431,7 +2561,7 @@ else:
     meta_path = ROOT / 'metadata.csv'
     if meta_path.exists():
         dm = pd.read_csv(meta_path)
-        for c in ['overlap', 'overlap_pct', 'background', 'source', 'validated', 'view']:
+        for c in ['overlap', 'overlap_pct', 'background', 'source', 'validated', 'view', 'neg_type']:
             if c not in dm.columns:
                 dm[c] = ''
         dm['overlap'] = dm['overlap'].astype('object')
@@ -2453,7 +2583,7 @@ else:
         print('metadata.csv belum ada (jalankan Bagian 5).')
 ````
 
-### Sel 26
+### Sel 27
 
 <!-- CELL type=markdown id=beeda4f8 -->
 ````markdown
@@ -2468,7 +2598,7 @@ else:
 > **[v1.3]** Kelas minoritas untuk augmentasi tambahan kini dipilih otomatis dari jumlah kotak label pada train (override: `MINORITY_CLASS_ID_OVERRIDE`). Augmentasi tetap hanya pada train dan dilakukan setelah pembagian.
 ````
 
-### Sel 27
+### Sel 28
 
 <!-- CELL type=code id=bf7a40a2 -->
 ````python
@@ -2572,6 +2702,8 @@ else:
         img = cv2.imread(str(img_file))
         if img is None:
             continue
+        if SKIP_AUG_FOR_NEGATIVES and len(labels) == 0:   # [v1.4] citra negatif tidak diaugmentasi
+            continue
         
         has_minority = any(lbl[0] == MINORITY_CLASS_ID for lbl in labels)
         aug_types = AUG_TYPES_MINORITY if has_minority else AUG_TYPES_STANDARD
@@ -2592,7 +2724,7 @@ else:
     print(f'Train images sebelum: {n_before} → sesudah: {n_after}')
 ````
 
-### Sel 28
+### Sel 29
 
 <!-- CELL type=markdown id=0c56e1f0 -->
 ````markdown
@@ -2605,7 +2737,7 @@ else:
 - Hyperparameter tuning opsional (`RUN_TUNING=True`).
 ````
 
-### Sel 29
+### Sel 30
 
 <!-- CELL type=code id=32794d6a -->
 ````python
@@ -2651,7 +2783,7 @@ for seed in SEEDS:
 print(f'\nSemua seed selesai: {list(results_all_seeds.keys())}')
 ````
 
-### Sel 30
+### Sel 31
 
 <!-- CELL type=code id=57bed163 -->
 ````python
@@ -2677,7 +2809,7 @@ else:
     print('Set RUN_TUNING=True di Bagian 1 untuk menjalankan.')
 ````
 
-### Sel 31
+### Sel 32
 
 <!-- CELL type=code id=df349510 -->
 ````python
@@ -2719,7 +2851,7 @@ plt.show()
 print(f'Saved: {REPORTS_DIR / "training_curves.png"}')
 ````
 
-### Sel 32
+### Sel 33
 
 <!-- CELL type=code id=v13-031 -->
 ````python
@@ -2742,7 +2874,7 @@ print(f'\nSeed terpilih (val mAP@0.5:0.95 tertinggi): {BEST_SEED_BY_VAL}')
 print('Validation mean ± std:', {c: f"{df_val[c].mean():.4f} ± {df_val[c].std():.4f}" for c in df_val.columns if c != 'seed'})
 ````
 
-### Sel 33
+### Sel 34
 
 <!-- CELL type=markdown id=ba956fe2 -->
 ````markdown
@@ -2757,94 +2889,91 @@ print('Validation mean ± std:', {c: f"{df_val[c].mean():.4f} ± {df_val[c].std(
 > **[v1.3]** Pemilihan seed/model memakai **validation set** (sel 9.3). Test set tetap dikunci: jangan dipakai untuk memilih model atau menyetel parameter. Evaluasi test per seed di bawah hanya untuk pelaporan mean ± std.
 ````
 
-### Sel 34
+### Sel 35
 
 <!-- CELL type=code id=c16dfaa4 -->
 ````python
-from ultralytics import YOLO
+import json
+_eval_lock = RUNS_DIR / "eval" / "test_evaluated.json"
+if _eval_lock.exists() and not globals().get("FORCE_REVAL_TEST", False):
+    print(f"⚠ Test set dikunci ({_eval_lock}). Set FORCE_REVAL_TEST=True di sel 1.3b bila memang ingin mengulang.")
+    _metrics_path = REPORTS_DIR / 'evaluation_metrics.csv'
+    _per_class_path = REPORTS_DIR / 'per_class_metrics.csv'
+    df_metrics = pd.read_csv(_metrics_path) if _metrics_path.exists() else pd.DataFrame()
+    df_per_class = pd.read_csv(_per_class_path) if _per_class_path.exists() else pd.DataFrame()
+else:
+    from ultralytics import YOLO
 
-yaml_path = ROOT / 'data.yaml'
-all_metrics = []
-per_class_metrics = defaultdict(list)
-nc = 5 if UNDEFINED_AS_CLASS else 4
+    yaml_path = ROOT / 'data.yaml'
+    all_metrics = []
+    per_class_metrics = defaultdict(list)
+    nc = 5 if UNDEFINED_AS_CLASS else 4
 
-for seed, info in results_all_seeds.items():
-    best_pt = info['best_pt']
-    if not best_pt.exists():
-        print(f'WARNING: best.pt not found for seed {seed}: {best_pt}')
-        continue
-    
-    print(f'\nEvaluating seed={seed}: {best_pt}')
-    model = YOLO(str(best_pt))
-    metrics = model.val(
-        data=str(yaml_path),
-        split='test',
-        imgsz=IMG_SIZE,
-        batch=BATCH,
-        verbose=False,
-    )
-    
-    # Metrik agregat
-    p, r = metrics.box.mp, metrics.box.mr
-    f1 = 2 * (p * r) / (p + r + 1e-8)
-    m = {
-        'seed': seed,
-        'precision': p,
-        'recall': r,
-        'f1': f1,
-        'mAP50': metrics.box.map50,
-        'mAP50_95': metrics.box.map,
-    }
-    all_metrics.append(m)
-    print(f'  P={p:.4f}, R={r:.4f}, F1={f1:.4f}, '
-          f'mAP@0.5={m["mAP50"]:.4f}, mAP@0.5:0.95={m["mAP50_95"]:.4f}')
-    
-    # Metrik per kelas
-    for i in range(nc):
-        if i < len(metrics.box.p):
-            pi, ri = float(metrics.box.p[i]), float(metrics.box.r[i])
-            per_class_metrics[ID_TO_NAME[i]].append({
-                'seed': seed,
-                'class': ID_TO_NAME[i],
-                'precision': pi,
-                'recall': ri,
-                'f1': 2 * (pi * ri) / (pi + ri + 1e-8),
-                'mAP50': float(metrics.box.ap50[i]),
-                'mAP50_95': float(metrics.box.ap[i]),
-            })
+    for seed, info in results_all_seeds.items():
+        best_pt = info['best_pt']
+        if not best_pt.exists():
+            print(f'WARNING: best.pt not found for seed {seed}: {best_pt}')
+            continue
 
-# --- Agregat: Mean ± Std ---
-df_metrics = pd.DataFrame(all_metrics)
+        print(f'\nEvaluating seed={seed}: {best_pt}')
+        model = YOLO(str(best_pt))
+        _is_best = seed == globals().get('BEST_SEED_BY_VAL')
+        _val_kwargs = {
+            'data': str(yaml_path), 'split': 'test', 'imgsz': IMG_SIZE,
+            'batch': BATCH, 'verbose': False, 'plots': _is_best,
+        }
+        if _is_best:
+            _val_kwargs.update({'project': str(RUNS_DIR), 'name': 'eval_test_best', 'exist_ok': True})
+        metrics = model.val(**_val_kwargs)
 
-print(f'\n{"="*60}')
-print('HASIL EVALUASI AGREGAT (Mean ± Std Multi-Seed)')
-print(f'{"="*60}')
-for col in ['precision', 'recall', 'f1', 'mAP50', 'mAP50_95']:
-    mean_val = df_metrics[col].mean()
-    std_val = df_metrics[col].std()
-    print(f'  {col:>12s}: {mean_val:.4f} ± {std_val:.4f}')
+        p, r = metrics.box.mp, metrics.box.mr
+        f1 = 2 * (p * r) / (p + r + 1e-8)
+        m = {'seed': seed, 'precision': p, 'recall': r, 'f1': f1,
+             'mAP50': metrics.box.map50, 'mAP50_95': metrics.box.map}
+        all_metrics.append(m)
+        print(f'  P={p:.4f}, R={r:.4f}, F1={f1:.4f}, '
+              f'mAP@0.5={m["mAP50"]:.4f}, mAP@0.5:0.95={m["mAP50_95"]:.4f}')
 
-df_metrics.to_csv(REPORTS_DIR / 'evaluation_metrics.csv', index=False)
+        for i in range(nc):
+            if i < len(metrics.box.p):
+                pi, ri = float(metrics.box.p[i]), float(metrics.box.r[i])
+                per_class_metrics[ID_TO_NAME[i]].append({
+                    'seed': seed, 'class': ID_TO_NAME[i], 'precision': pi, 'recall': ri,
+                    'f1': 2 * (pi * ri) / (pi + ri + 1e-8),
+                    'mAP50': float(metrics.box.ap50[i]), 'mAP50_95': float(metrics.box.ap[i]),
+                })
 
-# --- Per-kelas summary ---
-print(f'\nMetrik Per Kelas (Mean ± Std):')
-per_class_summary = []
-for cls_name, mlist in per_class_metrics.items():
-    df_c = pd.DataFrame(mlist)
-    row_data = {'class': cls_name}
+    df_metrics = pd.DataFrame(all_metrics)
+    if df_metrics.empty:
+        raise RuntimeError('Tidak ada hasil evaluasi test yang tersedia untuk dikunci.')
+    print(f'\n{"="*60}')
+    print('HASIL EVALUASI AGREGAT (Mean ± Std Multi-Seed)')
+    print(f'{"="*60}')
     for col in ['precision', 'recall', 'f1', 'mAP50', 'mAP50_95']:
-        row_data[f'{col}_mean'] = df_c[col].mean()
-        row_data[f'{col}_std'] = df_c[col].std()
-    per_class_summary.append(row_data)
+        print(f'  {col:>12s}: {df_metrics[col].mean():.4f} ± {df_metrics[col].std():.4f}')
 
-df_per_class = pd.DataFrame(per_class_summary)
-print(df_per_class.to_string(index=False))
-df_per_class.to_csv(REPORTS_DIR / 'per_class_metrics.csv', index=False)
-print(f'\nSaved: {REPORTS_DIR / "evaluation_metrics.csv"}')
-print(f'Saved: {REPORTS_DIR / "per_class_metrics.csv"}')
+    df_metrics.to_csv(REPORTS_DIR / 'evaluation_metrics.csv', index=False)
+    per_class_summary = []
+    for cls_name, mlist in per_class_metrics.items():
+        df_c = pd.DataFrame(mlist)
+        row_data = {'class': cls_name}
+        for col in ['precision', 'recall', 'f1', 'mAP50', 'mAP50_95']:
+            row_data[f'{col}_mean'] = df_c[col].mean()
+            row_data[f'{col}_std'] = df_c[col].std()
+        per_class_summary.append(row_data)
+    df_per_class = pd.DataFrame(per_class_summary)
+    df_per_class.to_csv(REPORTS_DIR / 'per_class_metrics.csv', index=False)
+    _eval_lock.parent.mkdir(parents=True, exist_ok=True)
+    _eval_lock.write_text(json.dumps({"seeds": list(results_all_seeds.keys()),
+        "best_seed_by_val": globals().get("BEST_SEED_BY_VAL")}, indent=2))
+    for _src, _name in [(RUNS_DIR / 'eval_test_best' / 'confusion_matrix.png', 'confusion_matrix.png'),
+                        (RUNS_DIR / 'eval_test_best' / 'confusion_matrix_normalized.png', 'confusion_matrix_normalized.png')]:
+        if _src.exists():
+            shutil.copy2(str(_src), str(REPORTS_DIR / _name))
+
 ````
 
-### Sel 35
+### Sel 36
 
 <!-- CELL type=code id=13447063 -->
 ````python
@@ -2856,19 +2985,7 @@ best_pt = results_all_seeds[best_seed]['best_pt']
 print(f'Best seed: {best_seed} (mAP@0.5:0.95 = {best_seed_row["mAP50_95"]:.4f})')
 print(f'Best weights: {best_pt}')
 
-model_best = YOLO(str(best_pt))
-metrics_best = model_best.val(
-    data=str(yaml_path),
-    split='test',
-    imgsz=IMG_SIZE,
-    batch=BATCH,
-    project=str(RUNS_DIR),
-    name='eval_test_best',
-    exist_ok=True,
-    plots=True,
-)
-
-# Salin confusion matrix ke reports
+# Sel evaluasi test (10) sudah membuat confusion matrix untuk seed terbaik.
 cm_src = RUNS_DIR / 'eval_test_best' / 'confusion_matrix.png'
 cm_norm_src = RUNS_DIR / 'eval_test_best' / 'confusion_matrix_normalized.png'
 
@@ -2884,7 +3001,160 @@ for src, name in [(cm_src, 'confusion_matrix.png'), (cm_norm_src, 'confusion_mat
         print(f'Saved: {REPORTS_DIR / name}')
 ````
 
-### Sel 36
+### Sel 37
+
+<!-- CELL type=markdown id=v14-negmd -->
+````markdown
+## 10b. [v1.4] Evaluasi Citra Negatif (False Positive)
+'Tidak Terdefinisi' adalah **citra negatif**: tanaman/objek selain 4 jenis target. Model seharusnya **tidak** mendeteksi apa pun pada citra ini. Sel ini menghitung berapa banyak citra negatif yang terdeteksi keliru (*false positive*) pada ambang confidence `NEG_CONF_THRESHOLDS`, dan kelas apa yang diprediksi. Validation boleh dijalankan kapan saja; test hanya setelah model final dipilih (`RUN_EVAL_TEST=True`).
+
+> **[v1.5]** Bila kolom `neg_type` pada `metadata.csv` diisi (`hard_negative`, `adegan_persemaian`, `variasi`), false positive dihitung juga **per jenis negatif**. Berkas `reports/negative_eval_<split>.csv` memuat citra negatif yang salah terdeteksi: gunakan sebagai daftar *hard negative mining* (tambahkan foto sejenis sebagai citra negatif).
+````
+
+### Sel 38
+
+<!-- CELL type=code id=v14-negcode -->
+````python
+
+from ultralytics import YOLO
+
+def eval_negatives(weights, split):
+    meta = pd.read_csv(ROOT / 'metadata.csv')
+    role = meta['role'] if 'role' in meta.columns else meta['class'].map(lambda c: 'negatif' if c == BG_NAME else 'target')
+    neg = meta[(meta['split'] == split) & (role == 'negatif')]
+    ntype = dict(zip(neg['filename'], neg['neg_type'].fillna('').astype(str))) if 'neg_type' in neg.columns else {}
+    idx = build_dataset_index()
+    model = YOLO(str(weights))
+    rows = []
+    for f in neg['filename']:
+        hit = idx.get(canon_key(f))
+        if hit is None or hit[0] != split:
+            continue
+        r = model.predict(str(hit[1]), imgsz=IMG_SIZE, conf=min(NEG_CONF_THRESHOLDS), verbose=False)[0]
+        t = ntype.get(f, '') or 'belum_diisi'
+        if len(r.boxes):
+            k = int(r.boxes.conf.argmax())
+            rows.append({'file': f, 'neg_type': t, 'pred': ID_TO_NAME[int(r.boxes.cls[k])], 'conf': float(r.boxes.conf[k])})
+        else:
+            rows.append({'file': f, 'neg_type': t, 'pred': '-', 'conf': 0.0})
+    return pd.DataFrame(rows)
+
+def summarize_negatives(df, split):
+    out = []
+    groups = [('semua', df)] + [(t, d) for t, d in df.groupby('neg_type')] if len(df) else []
+    for name, d in groups:
+        for th in NEG_CONF_THRESHOLDS:
+            fp = d[d['conf'] >= th]
+            out.append({'split': split, 'neg_type': name, 'conf': th, 'n_negatif': len(d), 'n_false_positive': len(fp),
+                        'fp_rate': round(len(fp) / len(d), 4) if len(d) else None,
+                        'kelas_terprediksi': dict(fp['pred'].value_counts())})
+    return pd.DataFrame(out)
+
+if UNDEFINED_AS_CLASS or not UNDEFINED_AS_BACKGROUND:
+    print('Tidak ada citra negatif pada konfigurasi ini; sel dilewati.')
+elif 'BEST_SEED_BY_VAL' not in globals():
+    print('Jalankan sel 9.3 (pemilihan seed dari validation) terlebih dahulu.')
+else:
+    _w = results_all_seeds[BEST_SEED_BY_VAL]['best_pt']
+    _all = []
+    for _split in (['val'] + (['test'] if RUN_EVAL_TEST else [])):
+        _df = eval_negatives(_w, _split)
+        if len(_df) == 0:
+            print(f'{_split}: tidak ada citra negatif.'); continue
+        _df.to_csv(REPORTS_DIR / f'negative_eval_{_split}.csv', index=False)
+        _all.append(summarize_negatives(_df, _split))
+    if _all:
+        df_neg = pd.concat(_all, ignore_index=True)
+        df_neg.to_csv(REPORTS_DIR / 'negative_eval_summary.csv', index=False)
+        print(df_neg.to_string(index=False))
+````
+
+### Sel 39
+
+<!-- CELL type=markdown id=v15-thrmd -->
+````markdown
+## 10c. [v1.5] Pemilihan Ambang Confidence dari Validation Set
+YOLOv8 tidak punya kelas "tidak dikenal" bawaan (*closed-set*). Selain citra negatif, ambang confidence menentukan kapan hasil deteksi dianggap **Tidak terdefinisi**. Sel ini menelusuri ambang pada `THRESHOLD_GRID` dengan data **validation** saja (bukan test), menghitung Precision, Recall, F1 (kotak, IoU 0,5, kelas harus sama) dan tingkat false positive pada citra negatif, lalu memilih ambang dengan F1 tertinggi yang false positive-nya ≤ `NEG_FP_RATE_MAX`. Hasil: `BEST_CONF_THRESHOLD` dan `reports/threshold_selection.csv`. Batas `NEG_FP_RATE_MAX` adalah nilai usulan; sepakati dengan pembimbing.
+````
+
+### Sel 40
+
+<!-- CELL type=code id=v15-thrcode -->
+````python
+def _iou_xyxy(a, b):
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0])); iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    ua = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / ua if ua > 0 else 0.0
+
+
+def _gt_xyxy(arr):
+    return [(int(c), (x - w / 2, y - h / 2, x + w / 2, y + h / 2)) for c, x, y, w, h in arr]
+
+
+def count_at_threshold(preds, gts, th, iou_th=0.5):
+    """preds: [(kelas, conf, xyxy)], gts: [(kelas, xyxy)] -> (TP, FP, FN) pada ambang th (pencocokan greedy, kelas harus sama)."""
+    P = sorted([p for p in preds if p[1] >= th], key=lambda p: -p[1])
+    used, tp, fp = [False] * len(gts), 0, 0
+    for cls, conf, box in P:
+        best, bi = 0.0, -1
+        for j, (gc, gb) in enumerate(gts):
+            if used[j] or gc != cls:
+                continue
+            v = _iou_xyxy(box, gb)
+            if v > best:
+                best, bi = v, j
+        if bi >= 0 and best >= iou_th:
+            used[bi] = True; tp += 1
+        else:
+            fp += 1
+    return tp, fp, used.count(False)
+
+
+def select_threshold(rows, grid, fp_rate_max):
+    """rows: [dict(preds, gts, negative)] -> (tabel per ambang, ambang terpilih, apakah batas FP terpenuhi)."""
+    out = []
+    for th in grid:
+        TP = FP = FN = n_neg = neg_fp = 0
+        for r in rows:
+            tp, fp, fn = count_at_threshold(r['preds'], r['gts'], th)
+            TP += tp; FP += fp; FN += fn
+            if r['negative']:
+                n_neg += 1
+                neg_fp += int(any(p[1] >= th for p in r['preds']))
+        prec = TP / (TP + FP) if TP + FP else 0.0
+        rec = TP / (TP + FN) if TP + FN else 0.0
+        f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+        out.append({'conf': round(float(th), 3), 'precision': prec, 'recall': rec, 'f1': f1,
+                    'neg_fp_rate': (neg_fp / n_neg if n_neg else None), 'n_negatif': n_neg})
+    df = pd.DataFrame(out)
+    ok = df[df['neg_fp_rate'].isna() | (df['neg_fp_rate'] <= fp_rate_max)]
+    best = (ok if len(ok) else df).sort_values(['f1', 'conf'], ascending=[False, False]).iloc[0]
+    return df, float(best['conf']), bool(len(ok))
+
+
+if 'BEST_SEED_BY_VAL' not in globals():
+    print('Jalankan sel 9.3 (pemilihan seed dari validation) terlebih dahulu.')
+else:
+    from ultralytics import YOLO
+    _model = YOLO(str(results_all_seeds[BEST_SEED_BY_VAL]['best_pt']))
+    _g0, _g1, _gs = THRESHOLD_GRID
+    _rows = []
+    for _img in sorted(f for f in (DATASET_DIR / 'images' / 'val').glob('*') if f.suffix.lower() in IMG_EXTS and '_aug_' not in f.stem):
+        _lab = DATASET_DIR / 'labels' / 'val' / (_img.stem + '.txt')
+        _gt = read_yolo_boxes(_lab) if _lab.exists() else np.zeros((0, 5))
+        _r = _model.predict(str(_img), imgsz=IMG_SIZE, conf=_g0, verbose=False)[0]
+        _preds = [(int(c), float(s), tuple(b)) for c, s, b in zip(_r.boxes.cls.tolist(), _r.boxes.conf.tolist(), _r.boxes.xyxyn.tolist())]
+        _rows.append({'preds': _preds, 'gts': _gt_xyxy(_gt), 'negative': len(_gt) == 0})
+    df_thr, BEST_CONF_THRESHOLD, _feasible = select_threshold(_rows, np.arange(_g0, _g1 + 1e-9, _gs), NEG_FP_RATE_MAX)
+    df_thr.to_csv(REPORTS_DIR / 'threshold_selection.csv', index=False)
+    print(df_thr.round(4).to_string(index=False))
+    print(f'\nAmbang terpilih (validation): {BEST_CONF_THRESHOLD}')
+    if not _feasible:
+        print(f'⚠ Tidak ada ambang dengan false positive negatif ≤ {NEG_FP_RATE_MAX}. Dipilih F1 tertinggi; tambah citra negatif (hard negative) atau tinjau batas.')
+````
+
+### Sel 41
 
 <!-- CELL type=markdown id=425cfa15 -->
 ````markdown
@@ -2905,7 +3175,7 @@ Menggunakan kolom `lighting`, `overlap`, `view` dari `metadata.csv`.
 > **[v1.3]** Sel di bawah memberi estimasi kasar (tanpa pencocokan IoU). Untuk angka yang dilaporkan di skripsi, pakai **sel 11b** (evaluator Ultralytics per kondisi) dengan skala tumpang tindih kuantitatif (rendah < 20%, sedang 20-50%, tinggi > 50%).
 ````
 
-### Sel 37
+### Sel 42
 
 <!-- CELL type=code id=f89f8d08 -->
 ````python
@@ -2924,13 +3194,14 @@ else:
     best_pt = results_all_seeds[best_seed]['best_pt']
     model_env = YOLO(str(best_pt))
     
-    def evaluate_condition_subset(subset_df, model, conf_threshold=0.25):
+    def evaluate_condition_subset(subset_df, model, conf_threshold=None):
         """
         Jalankan prediksi pada subset citra dan hitung statistik deteksi.
         Mencocokkan prediksi dengan ground truth label.
         """
         if len(subset_df) == 0:
             return None
+        conf_threshold = conf_threshold if conf_threshold is not None else (BEST_CONF_THRESHOLD or 0.25)
         
         tp, fp, fn = 0, 0, 0
         total_conf = []
@@ -3062,7 +3333,7 @@ else:
         print('\nTidak ada data kondisi untuk dianalisis.')
 ````
 
-### Sel 38
+### Sel 43
 
 <!-- CELL type=markdown id=v13-037 -->
 ````markdown
@@ -3070,7 +3341,7 @@ else:
 Memakai evaluator Ultralytics (`model.val`) pada subset **test** per kondisi (pencahayaan, tumpang tindih, sudut), sehingga Precision/Recall/mAP dihitung dengan pencocokan IoU dan kelas yang baku. Subset dengan < 20 citra ditandai eksploratori. Angka dari sel ini yang dilaporkan di skripsi (rumusan masalah 3).
 ````
 
-### Sel 39
+### Sel 44
 
 <!-- CELL type=code id=v13-038 -->
 ````python
@@ -3109,7 +3380,7 @@ else:
         print(df_cond_iou.round(4).to_string(index=False))
 ````
 
-### Sel 40
+### Sel 45
 
 <!-- CELL type=markdown id=b680899a -->
 ````markdown
@@ -3121,7 +3392,7 @@ else:
 - Galeri visual: false positives, false negatives, misclassifications.
 ````
 
-### Sel 41
+### Sel 46
 
 <!-- CELL type=code id=5c8abf9c -->
 ````python
@@ -3147,7 +3418,7 @@ if test_img_dir.exists() and len(list(test_img_dir.glob('*'))) > 0:
         gt_labels = read_yolo_labels(lbl_file)
         gt_classes = [int(l[0]) for l in gt_labels]
         
-        preds = model_err.predict(str(img_file), imgsz=IMG_SIZE, verbose=False)
+        preds = model_err.predict(str(img_file), imgsz=IMG_SIZE, conf=BEST_CONF_THRESHOLD or 0.25, verbose=False)
         pred_boxes = preds[0].boxes
         pred_classes = pred_boxes.cls.cpu().numpy().astype(int).tolist() if len(pred_boxes) > 0 else []
         pred_confs = pred_boxes.conf.cpu().numpy().tolist() if len(pred_boxes) > 0 else []
@@ -3193,13 +3464,20 @@ if test_img_dir.exists() and len(list(test_img_dir.glob('*'))) > 0:
         print('Tidak ada error ditemukan.')
     
     df_errors.to_csv(REPORTS_DIR / 'error_analysis.csv', index=False)
+    _mis = df_errors[df_errors['type'] == 'misclassification']
+    if len(_mis):
+        _pairs = (_mis.groupby(['gt_class', 'pred_class']).size().reset_index(name='count')
+                  .sort_values('count', ascending=False))
+    else:
+        _pairs = pd.DataFrame(columns=['gt_class', 'pred_class', 'count'])
+    _pairs.to_csv(REPORTS_DIR / 'confusing_pairs.csv', index=False)
     print(f'\nSaved: {REPORTS_DIR / "error_analysis.csv"}')
 else:
     df_errors = pd.DataFrame()
     print('⚠ Test images tidak ditemukan. Selesaikan langkah sebelumnya.')
 ````
 
-### Sel 42
+### Sel 47
 
 <!-- CELL type=code id=459bb1c2 -->
 ````python
@@ -3243,11 +3521,13 @@ if len(df_errors) > 0:
         plt.savefig(gallery_path, dpi=150, bbox_inches='tight')
         plt.show()
         print(f'Saved: {gallery_path}')
+        if not (REPORTS_DIR / 'error_gallery.png').exists():
+            shutil.copy2(str(gallery_path), str(REPORTS_DIR / 'error_gallery.png'))
 else:
     print('Tidak ada error untuk divisualisasi.')
 ````
 
-### Sel 43
+### Sel 48
 
 <!-- CELL type=markdown id=0f4e0d64 -->
 ````markdown
@@ -3259,7 +3539,7 @@ else:
 - Visualisasi bounding box dengan label dan skor keyakinan.
 ````
 
-### Sel 44
+### Sel 49
 
 <!-- CELL type=code id=fc3b8b6e -->
 ````python
@@ -3278,11 +3558,10 @@ COLORS = [
     (0, 0, 255),    # merah  - N. johannis (Hijau)
     (255, 0, 0),    # biru   - V. carinata (Ekor Naga)
     (255, 255, 0),  # cyan   - N. carolinae (Tricolor)
-    (0, 255, 255),  # kuning - Tidak Terdefinisi
 ]
 
 
-def run_inference(image_path, conf_threshold=0.25):
+def run_inference(image_path, conf_threshold=None):
     """
     Jalankan inferensi pada satu citra dan visualisasikan hasilnya.
     Returns: (img_with_boxes, prediction_result) atau None jika gagal.
@@ -3291,6 +3570,7 @@ def run_inference(image_path, conf_threshold=0.25):
     if img is None:
         print(f'ERROR: Tidak dapat membaca {image_path}')
         return None
+    conf_threshold = conf_threshold if conf_threshold is not None else (BEST_CONF_THRESHOLD or 0.25)
     
     results = model_infer.predict(
         str(image_path),
@@ -3367,7 +3647,7 @@ print('  plt.show()')
 print('=' * 60)
 ````
 
-### Sel 45
+### Sel 50
 
 <!-- CELL type=markdown id=v13-044 -->
 ````markdown
@@ -3376,10 +3656,11 @@ print('=' * 60)
 Hanya bila prototipe Android disetujui pembimbing. Menghasilkan `.tflite` dan `labels.txt` di `export_android/` dan menguji kesamaan prediksi `.pt` vs `.tflite` pada citra validation. Aplikasi Android dikerjakan terpisah (Kotlin, CameraX). Jalankan di Colab/Linux; ekspor TFLite memasang TensorFlow otomatis. Aktifkan dengan `RUN_EXPORT_TFLITE = True` di sel 1.3b.
 ````
 
-### Sel 46
+### Sel 51
 
 <!-- CELL type=code id=v13-045 -->
 ````python
+import json
 from ultralytics import YOLO
 
 if RUN_EXPORT_TFLITE:
@@ -3403,8 +3684,9 @@ if RUN_EXPORT_TFLITE:
     _tf = YOLO(str(_dst), task='detect')
     _same = 0
     for p in _imgs:
-        a = _pt.predict(str(p), imgsz=IMG_SIZE, conf=0.25, verbose=False)[0]
-        b = _tf.predict(str(p), imgsz=IMG_SIZE, conf=0.25, verbose=False)[0]
+        _conf = BEST_CONF_THRESHOLD or 0.25
+        a = _pt.predict(str(p), imgsz=IMG_SIZE, conf=_conf, verbose=False)[0]
+        b = _tf.predict(str(p), imgsz=IMG_SIZE, conf=_conf, verbose=False)[0]
         ca = int(a.boxes.cls[a.boxes.conf.argmax()]) if len(a.boxes) else -1
         cb = int(b.boxes.cls[b.boxes.conf.argmax()]) if len(b.boxes) else -1
         _same += int(ca == cb)
@@ -3414,7 +3696,7 @@ else:
     print('Ekspor TFLite dilewati (RUN_EXPORT_TFLITE=False).')
 ````
 
-### Sel 47
+### Sel 52
 
 <!-- CELL type=markdown id=v14-cn0 -->
 ````markdown
@@ -3422,24 +3704,43 @@ else:
 Menyimpan `reports/class_names.csv` untuk dilampirkan di skripsi dan dipakai sebagai rujukan nama tampilan (FR-22).
 ````
 
-### Sel 48
+### Sel 53
 
 <!-- CELL type=code id=v14-cn1 -->
 ````python
 df_class_names = pd.DataFrame([{
-    'id': cid, 'nama_latin': cname, 'nama_umum': ' / '.join(COMMON_NAMES.get(cid, [])),
+    'id': cid, 'peran': ('kelas model' if (UNDEFINED_AS_CLASS or cname != BG_NAME) else 'citra negatif (bukan kelas)'), 'nama_latin': cname, 'nama_umum': ' / '.join(COMMON_NAMES.get(cid, [])),
     'folder_raw': next((f for f, (i, _) in CLASS_MAP.items() if i == cid), '')
 } for cid, cname, _ in CLASS_DEFINITIONS])
 df_class_names.to_csv(REPORTS_DIR / 'class_names.csv', index=False)
 print(df_class_names.to_string(index=False))
-````
 
+# Catat konfigurasi akhir agar eksperimen dapat direproduksi.
+import json, platform
+from importlib.metadata import PackageNotFoundError, version as package_version
+_run_info = {
+    'python': platform.python_version(),
+    'model_yaml': MODEL_YAML, 'img_size': IMG_SIZE, 'epochs': EPOCHS,
+    'patience': PATIENCE, 'batch': BATCH, 'seeds': SEEDS,
+    'undefined_as_class': UNDEFINED_AS_CLASS,
+    'undefined_as_background': UNDEFINED_AS_BACKGROUND,
+    'best_seed_by_val': globals().get('BEST_SEED_BY_VAL'),
+    'best_conf_threshold': globals().get('BEST_CONF_THRESHOLD'),
+    'packages': {},
+}
+for _package in ['ultralytics', 'torch', 'opencv-python', 'numpy', 'pandas', 'Pillow']:
+    try:
+        _run_info['packages'][_package] = package_version(_package)
+    except PackageNotFoundError:
+        _run_info['packages'][_package] = None
+(REPORTS_DIR / 'run_info.json').write_text(json.dumps(_run_info, indent=2), encoding='utf-8')
+````
 
 ---
 
 ## Lampiran C. Skrip Pembangun `build_notebook.py`
 
-Simpan sebagai `build_notebook.py` di folder yang sama dengan `PRD.md`, lalu jalankan `python build_notebook.py PRD.md main.ipynb`. Skrip membaca semua sel pada Lampiran B dan menulis notebook tanpa mengubah isi sel.
+Simpan sebagai `build_notebook.py` di folder yang sama dengan `PRD.md`. Skrip membaca semua sel pada Lampiran B, memastikan terdapat 53 sel dengan ID unik, dan menolak menimpa tujuan yang sudah ada kecuali `--force` diberikan.
 
 ```python
 #!/usr/bin/env python3
@@ -3448,11 +3749,20 @@ Pemakaian: python build_notebook.py PRD.md main.ipynb"""
 import json
 import re
 import sys
+from pathlib import Path
 
 FENCE = "`" * 4
 args = sys.argv[1:]
+force = "--force" in args
+args = [arg for arg in args if arg != "--force"]
 src_path = args[0] if len(args) > 0 else "PRD.md"
 out_path = args[1] if len(args) > 1 else "main.ipynb"
+
+if Path(out_path).exists() and not force:
+    raise SystemExit(
+        f"Tujuan sudah ada: {out_path}. Jangan menimpa notebook aktif; "
+        "gunakan --force hanya bila memang ingin membangunnya ulang."
+    )
 
 text = open(src_path, encoding="utf-8").read()
 start = text.index("\n## Lampiran B. Kode Lengkap")
@@ -3475,6 +3785,7 @@ for cell_type, cell_id, body in pattern.findall(section):
 ids = [c["id"] for c in cells]
 assert cells, "Tidak ada sel ditemukan pada Lampiran B"
 assert len(ids) == len(set(ids)), "ID sel ganda"
+assert len(cells) == 53, f"Jumlah sel tidak sesuai Lampiran B (diharapkan 53, ditemukan {len(cells)})"
 
 notebook = {
     "cells": cells,
@@ -3485,7 +3796,9 @@ notebook = {
     "nbformat": 4,
     "nbformat_minor": 5,
 }
-with open(out_path, "w", encoding="utf-8") as f:
+tmp_path = Path(out_path).with_suffix(Path(out_path).suffix + ".tmp")
+with open(tmp_path, "w", encoding="utf-8") as f:
     json.dump(notebook, f, ensure_ascii=False, indent=1)
+tmp_path.replace(out_path)
 print(f"{len(cells)} sel ditulis ke {out_path}")
 ```
